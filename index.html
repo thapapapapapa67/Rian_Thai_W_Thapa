@@ -596,6 +596,9 @@ label{font-weight:600;display:block;margin-bottom:6px}
 .how{padding-left:1.3em;display:grid;gap:4px}
 .bm{font-weight:600;color:var(--green);margin-top:4px}
 h1 small{display:block;font-size:.56em;line-height:1.2;color:#B5125F}
+textarea{width:100%;border:3px solid var(--cobalt);border-radius:12px;background:#fff;color:inherit;padding:10px 14px;font:inherit;font-size:18px;resize:vertical}
+.chk{display:flex;gap:12px;align-items:center;margin-top:16px;min-height:44px;cursor:pointer}.chk input{width:26px;height:26px;flex:none;accent-color:var(--cobalt)}
+.pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:12px 14px}
 </style>
 </head>
 <body>
@@ -1110,7 +1113,7 @@ function choose(i){const y=Y,o=y.cho.o[i];if(o.x)return;
   else{beep('no');o.x=1;y.miss++;y.bad=o.t||'Bukan. Dengar atau baca sekali lagi.';if(y.cho.o.find(q=>q.ok).p)learn(y.cho.o.find(q=>q.ok).p,false);drawStory()}}
 function endStory(){const y=Y,id=y.st.id,was=D(y.i,'S'),n=y.miss===0?3:y.miss<=2?2:1,g=(was?15:50)+n*10;S.done[id+'S']=1;S.star[id]=Math.max(n,S.star[id]||0);S.baht+=g;mark();
   const last=y.i===STOPS.length-1;S.pos=y.i;save();
-  finish(last?'Satu hari di Bangkok, tamat!':'Cerita siap!',`${n===3?'Tak ada satu pun salah.':`${y.miss} kali tersilap.`} +${g} baht.${last?' Cop semua tempat dah penuh. Sekarang cuba cakap dengan orang Thai betul.':was?'':` ${STOPS[y.i+1].place} dah buka.`}`,last?['Main cerita lagi',`data-a="story" data-v="${y.i}S"`]:['Pergi tempat seterusnya',`data-a="goto" data-v="${y.i+1}"`],n)}
+  finish(last?'Satu hari di Bangkok, tamat!':'Cerita siap!',`${n===3?'Tak ada satu pun salah.':`${y.miss} kali tersilap.`} +${g} baht.${last?' Cop semua tempat dah penuh. Sekarang cuba cakap dengan orang Thai betul.':was?'':` ${STOPS[y.i+1].place} dah buka.`}`,last?['Main cerita lagi',`data-a="story" data-v="${y.i}S"`]:['Pergi tempat seterusnya',`data-a="goto" data-v="${y.i+1}"`],n);$('.btns').insertAdjacentHTML('beforeend','<button class="link" data-a="balas">Beri maklum balas kepada cikgu</button>')}
 
 /* ================= SONGKRAN ================= */
 /* 'nama saya ___' terlalu senang diteka, jadi tak masuk permainan laju */
@@ -1184,6 +1187,7 @@ function buku(f=''){
 /* ================= SAYA ================= */
 function saya(keep){const y=keep?$('.page')?.scrollTop:0;
   show(`${bar('Saya',`<strong>${S.baht} baht</strong>`)}<div class="page"><div class="mirror">${personSvg(look())}</div>
+  <div class="btns" style="margin-top:16px"><button class="btn wide" data-a="balas">Beri maklum balas kepada cikgu</button></div>
   <h3>Almari</h3><p style="margin-bottom:12px">Kumpul baht dari pelajaran dan cerita. Tekan untuk beli atau pakai.</p>
   <div class="shop">${SHOP.map(i=>{const own=S.own.includes(i.id),on=S.wear[i.t]===i.id;return`<button data-a="buy" data-v="${i.id}" aria-pressed="${on}"><b>${i.r}</b><small>${i.m}</small><em>${on?'Dipakai':own?'Pakai':i.p+' baht'}</em></button>`}).join('')}</div>
   <h3>Tetapan</h3>
@@ -1195,12 +1199,32 @@ function saya(keep){const y=keep?$('.page')?.scrollTop:0;
   <h3>Untuk cikgu</h3><p style="margin-bottom:12px">Rakam sebutan dengan suara sendiri, kemudian letak dalam game untuk murid kamu.</p><button class="btn wide alt" data-a="studio">Buka studio suara</button>
   <div class="btns"><button class="btn alt" data-a="reset">Mula dari kosong</button></div></div>`);if(keep)$('.page').scrollTop=y}
 
+/* ================= MAKLUM BALAS =================
+   Tiada pelayan: mesej disusun di sini, murid sendiri yang hantar melalui WhatsApp atau salin */
+const FB={rasa:'',susah:'',teks:'',maju:true};
+const fbText=()=>{const weak=known().filter(p=>S.w[p.key].s<=1).sort((a,b)=>S.w[a.key].s-S.w[b.key].s).slice(0,10),n=STOPS.filter((_,i)=>D(i,'S')).length;
+  return['Maklum balas: Rian Thai with Thapa','Dari: '+S.name,FB.rasa&&'Rasa: '+FB.rasa,FB.susah&&'Paling susah: '+FB.susah,FB.teks.trim()&&'Komen: '+FB.teks.trim(),
+   FB.maju&&`Kemajuan: ${n} daripada ${STOPS.length} tempat siap, ${known().length} daripada ${P.length} frasa dah jumpa`,FB.maju&&weak.length&&'Perlu ulang: '+weak.map(p=>`${rumi(p)} (${mel(p)})`).join(', ')].filter(Boolean).join('\n')};
+function balas(){
+  show(`${bar('Beritahu cikgu')}<div class="page"><div><label id="f1" style="margin-top:8px">Macam mana game ni?</label><div class="seg" role="group" aria-labelledby="f1">${['Seronok','Okey je','Susah'].map(x=>`<button data-a="fr" data-v="${x}" aria-pressed="${FB.rasa===x}">${x}</button>`).join('')}</div></div>
+   <div style="margin-top:18px"><label for="fs">Bahagian mana paling susah?</label><select id="fs"><option value="">Pilih kalau ada</option>${[...STOPS.map(s=>s.topic),'Nada dan sebutan','Permainan Songkran'].map(t=>`<option ${FB.susah===t?'selected':''}>${t}</option>`).join('')}</select></div>
+   <div style="margin-top:18px"><label for="ft">Apa kamu nak beritahu cikgu?</label><textarea id="ft" maxlength="600" rows="4" placeholder="contoh: nak belajar lebih banyak pasal makanan">${esc(FB.teks)}</textarea></div>
+   <label class="chk"><input type="checkbox" id="fm" ${FB.maju?'checked':''}> Sertakan kemajuan dan perkataan yang saya lemah</label>
+   <h3>Mesej kamu</h3><p class="pre" id="fp"></p>
+   <div class="btns"><button class="btn" data-a="fwa">Hantar di WhatsApp</button><button class="btn alt" data-a="fcp">Salin mesej</button></div><p style="margin-top:12px">Pilih cikgu kamu dalam WhatsApp, kemudian tekan hantar.</p></div>`);
+  const up=()=>$('#fp').textContent=fbText();up();
+  $('#fs').addEventListener('change',e=>{FB.susah=e.target.value;up()});$('#ft').addEventListener('input',e=>{FB.teks=e.target.value;up()});$('#fm').addEventListener('change',e=>{FB.maju=e.target.checked;up()});
+}
+
 /* ================= KAWALAN ================= */
 let sure=0;
 const ACT={
  home,say:v=>sp(get(v)),sayn:()=>spN(Y.line,Y.npc.v),shut:()=>$('dialog')?.close(),
  dg:v=>{draft.g=v;press('dg',v)},dh:v=>{draft.hair=v;press('dh',v)},
  stop:v=>walk(+v,()=>sheet(+v)),step:v=>step(+v),goto:v=>{home();requestAnimationFrame(()=>walk(+v,()=>sheet(+v)))},
+ balas,fr:v=>{FB.rasa=FB.rasa===v?'':v;press('fr',FB.rasa);$('#fp').textContent=fbText()},
+ fwa:()=>{const u='https://wa.me/?text='+encodeURIComponent(fbText());window.open(u,'_blank','noopener')},
+ fcp:async()=>{try{await navigator.clipboard.writeText(fbText());toast('Mesej disalin. Tampal dalam chat cikgu.')}catch(e){const r=document.createRange();r.selectNodeContents($('#fp'));const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Mesej dah dipilih. Salin secara manual.')}},
  kuiz,lupa,studio:()=>studio(),rec,rgo:v=>recGo(+v),rplay:()=>{const b=clip(RQ.id());if(b)playClip(b)},rdel:recDel,rexp:recExport,rg:v=>{RQ.g=v;studio()},nanti:()=>home(),
  lesson,story,review,again:()=>Z.again(),next,
  pick:v=>{const s=Z.q[Z.i];if(Z.lock)return;s.c=+v;result(s.o[+v]===s.p)},
@@ -1216,7 +1240,7 @@ const ACT={
  reset:(v,b)=>{if(b.dataset.s){S=fresh();save();draft=null;start()}else{b.dataset.s=1;b.textContent='Padam semua kemajuan? Tekan sekali lagi'}}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;ACT[b.dataset.a]?.(b.dataset.v,b)});
-document.addEventListener('keydown',e=>{if(e.target.matches?.('input,select'))return;const s=e.target.closest?.('.stop');if(s&&(e.key==='Enter'||e.key===' ')){e.preventDefault();ACT.stop(s.dataset.v);return}if(!e.repeat||/^Arrow/.test(e.key))onKey?.(e)});
+document.addEventListener('keydown',e=>{if(e.target.matches?.('input,select,textarea'))return;const s=e.target.closest?.('.stop');if(s&&(e.key==='Enter'||e.key===' ')){e.preventDefault();ACT.stop(s.dataset.v);return}if(!e.repeat||/^Arrow/.test(e.key))onKey?.(e)});
 document.addEventListener('submit',e=>{e.preventDefault();const n=$('#nm').value.trim();if(!n)return $('#nm').focus();if(!draft.g)return toast('Pilih khrap atau kha dulu.');const first=!D(0,'S');S.name=n;S.g=draft.g;S.hair=draft.hair;save();if(first&&!readHash())kuizIntro();else begin()});
 const begin=()=>{const v=readHash();if(!S.name||!S.g)start();else if(v)invited(v);else home()};
 addEventListener('hashchange',()=>readHash()&&begin());
