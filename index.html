@@ -39,8 +39,7 @@ B: [
 ["see=warna som=oren", "สีส้ม", "oren"],
 ["see=warna leuang=kuning", "สีเหลือง", "kuning"],
 ["see=warna khiao=hijau", "สีเขียว", "hijau"],
-["see=warna faa=langit", "สีฟ้า", "biru muda", "'faa' = langit."],
-["see=warna naam-ngern=perak", "สีน้ำเงิน", "biru tua"],
+["see=warna faa=langit", "สีฟ้า", "biru", "'faa' = langit. Warna langit!"],
 ["see=warna chomphoo=merah_jambu", "สีชมพู", "merah jambu"],
 ["see=warna naam-taan=gula", "สีน้ำตาล", "coklat", "'naam-taan' = gula. Warna gula melaka!"],
 ["see=warna dam=hitam", "สีดำ", "hitam"],
@@ -68,7 +67,7 @@ E: [
 ["wan=hari angkhaan=Marikh", "วันอังคาร", "Selasa", "Warna hari Selasa: merah jambu."],
 ["wan=hari phut=Utarid", "วันพุธ", "Rabu", "Warna hari Rabu: hijau."],
 ["wan=hari phareuhat=Musytari", "วันพฤหัส", "Khamis", "Warna hari Khamis: oren."],
-["wan=hari suk=Zuhrah", "วันศุกร์", "Jumaat", "Warna hari Jumaat: biru muda."],
+["wan=hari suk=Zuhrah", "วันศุกร์", "Jumaat", "Warna hari Jumaat: biru."],
 ["wan=hari sao=Zuhal", "วันเสาร์", "Sabtu", "Warna hari Sabtu: ungu."]
 ]},
 hostel: {
@@ -788,11 +787,11 @@ const SHOP=[
 /* nama kumpulan untuk kelas, dan warna untuk ditunjuk */
 const GROUP={A:'Nombor',B:'Warna',C:'Barang dan rumah',D:'Muka',E:'Hari'};
 const PARTS=i=>Object.keys(PHRASES[STOPS[i].id]);
-const BLOB={'see daeng':'#D92B4B','see som':'#F58220','see leuang':'#FFD21F','see khiao':'#0E9A62','see faa':'#6EC6FF','see naam-ngern':'#1B2F9B','see chomphoo':'#FF9CC4','see naam-taan':'#7A431A','see dam':'#111322','see khaao':'#fff'};
+const BLOB={'see daeng':'#D92B4B','see som':'#F58220','see leuang':'#FFD21F','see khiao':'#0E9A62','see faa':'#3FA9F5','see chomphoo':'#FF9CC4','see naam-taan':'#7A431A','see dam':'#111322','see khaao':'#fff'};
 const blob=p=>BLOB[p.key]?`<span class="blob" style="background:${BLOB[p.key]}"></span>`:'';
 const HAIR=[['short','Pendek'],['long','Panjang'],['tudung','Tudung'],['bun','Sanggul']];
 /* ayat yang terlalu dekat maksudnya, jangan jadi pilihan serentak */
-const NEAR=[['see faa','see naam-ngern'],['an nee thaorai','thang mot thaorai','gee baat'],['naam','hiw naam'],['seua','seua yeut','seua gan naao'],['jaai ngern sot','chek bin'],['neung','sip et'],['taa','waen taa'],['jing di','jing reur'],['sut yort','fin'],['suay maak','naa rak'],['mai sabai','sabai dee'],['neung roi','neung phan'],['mai pen rai','yaa khit maak'],['ngong','mai khao jai','mai roo'],['sanuk maak','teun ten','dee jai','fin'],['khor menoo noi','chek bin'],['chorp maak','rak khun'],['ao an nee','ao sorng tua']];
+const NEAR=[['an nee thaorai','thang mot thaorai','gee baat'],['naam','hiw naam'],['seua','seua yeut','seua gan naao'],['jaai ngern sot','chek bin'],['neung','sip et'],['taa','waen taa'],['jing di','jing reur'],['sut yort','fin'],['suay maak','naa rak'],['mai sabai','sabai dee'],['neung roi','neung phan'],['mai pen rai','yaa khit maak'],['ngong','mai khao jai','mai roo'],['sanuk maak','teun ten','dee jai','fin'],['khor menoo noi','chek bin'],['chorp maak','rak khun'],['ao an nee','ao sorng tua']];
 
 const $=(q,e=document)=>e.querySelector(q), $$=(q,e=document)=>[...e.querySelectorAll(q)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
