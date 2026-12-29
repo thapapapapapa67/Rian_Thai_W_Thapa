@@ -21,7 +21,8 @@ const CARTA_URL = 'https://script.google.com/macros/s/AKfycbzVlWCeB270uzzbjYMMWQ
    - Guna _ untuk ruang dalam maksud:  dai=boleh_tak
    - {P} = khrap / kha      {I} = phom / chan      {N} = nama pemain
    - Letak ? di hujung kalau soalan
-   - Tulisan Thai TIDAK dipaparkan. Ia cuma dipakai untuk suara.
+   - Tulisan Thai: letak | di antara perkataan, ikut bilangan perkataan rumi.
+     Ia dipaparkan di atas rumi, dan dipakai untuk suara.
    A = pelajaran 1, B = pelajaran 2
    ===================================================================== */
 const PHRASES = {
@@ -38,18 +39,18 @@ A: [
 ["paet=lapan", "แปด", "lapan (8)"],
 ["gao=sembilan", "เก้า", "sembilan (9)"],
 ["sip=sepuluh", "สิบ", "sepuluh (10)"],
-["yee=dua sip=puluh", "ยี่สิบ", "dua puluh (20)", "Bukan 'sorng sip'. Hanya 20 guna 'yee'."]
+["yee=dua sip=puluh", "ยี่|สิบ", "dua puluh (20)", "Bukan 'sorng sip'. Hanya 20 guna 'yee'."]
 ],
 B: [
-["see=warna daeng=merah", "สีแดง", "merah", "'see' = warna. Letak depan setiap nama warna."],
-["see=warna som=oren", "สีส้ม", "oren"],
-["see=warna leuang=kuning", "สีเหลือง", "kuning"],
-["see=warna khiao=hijau", "สีเขียว", "hijau"],
-["see=warna faa=langit", "สีฟ้า", "biru", "'faa' = langit. Warna langit!"],
-["see=warna chomphoo=merah_jambu", "สีชมพู", "merah jambu"],
-["see=warna naam-taan=gula", "สีน้ำตาล", "coklat", "'naam-taan' = gula. Warna gula melaka!"],
-["see=warna dam=hitam", "สีดำ", "hitam"],
-["see=warna khaao=putih", "สีขาว", "putih"]
+["see=warna daeng=merah", "สี|แดง", "merah", "'see' = warna. Letak depan setiap nama warna."],
+["see=warna som=oren", "สี|ส้ม", "oren"],
+["see=warna leuang=kuning", "สี|เหลือง", "kuning"],
+["see=warna khiao=hijau", "สี|เขียว", "hijau"],
+["see=warna faa=langit", "สี|ฟ้า", "biru", "'faa' = langit. Warna langit!"],
+["see=warna chomphoo=merah_jambu", "สี|ชมพู", "merah jambu"],
+["see=warna naam-taan=gula", "สี|น้ำตาล", "coklat", "'naam-taan' = gula. Warna gula melaka!"],
+["see=warna dam=hitam", "สี|ดำ", "hitam"],
+["see=warna khaao=putih", "สี|ขาว", "putih"]
 ],
 C: [
 ["pert=buka", "เปิด", "buka"],
@@ -68,180 +69,180 @@ D: [
 ["paak=mulut", "ปาก", "mulut"]
 ],
 E: [
-["wan=hari aathit=matahari", "วันอาทิตย์", "Ahad", "Di Thailand setiap hari ada warna. Ahad warna merah."],
-["wan=hari jan=bulan", "วันจันทร์", "Isnin", "Warna hari Isnin: kuning."],
-["wan=hari angkhaan=Marikh", "วันอังคาร", "Selasa", "Warna hari Selasa: merah jambu."],
-["wan=hari phut=Utarid", "วันพุธ", "Rabu", "Warna hari Rabu: hijau."],
-["wan=hari phareuhat=Musytari", "วันพฤหัส", "Khamis", "Warna hari Khamis: oren."],
-["wan=hari suk=Zuhrah", "วันศุกร์", "Jumaat", "Warna hari Jumaat: biru."],
-["wan=hari sao=Zuhal", "วันเสาร์", "Sabtu", "Warna hari Sabtu: ungu."]
+["wan=hari aathit=matahari", "วัน|อาทิตย์", "Ahad", "Di Thailand setiap hari ada warna. Ahad warna merah."],
+["wan=hari jan=bulan", "วัน|จันทร์", "Isnin", "Warna hari Isnin: kuning."],
+["wan=hari angkhaan=Marikh", "วัน|อังคาร", "Selasa", "Warna hari Selasa: merah jambu."],
+["wan=hari phut=Utarid", "วัน|พุธ", "Rabu", "Warna hari Rabu: hijau."],
+["wan=hari phareuhat=Musytari", "วัน|พฤหัส", "Khamis", "Warna hari Khamis: oren."],
+["wan=hari suk=Zuhrah", "วัน|ศุกร์", "Jumaat", "Warna hari Jumaat: biru."],
+["wan=hari sao=Zuhal", "วัน|เสาร์", "Sabtu", "Warna hari Sabtu: ungu."]
 ]},
 hostel: {
 A: [
-["sawatdee=helo {P}", "สวัสดี{P}", "helo / hai", "Boleh guna pagi, petang dan malam."],
-["khun=kamu cheur=nama arai=apa?", "คุณชื่ออะไร", "nama kamu siapa?", "Orang Thai tanya 'nama apa', bukan 'nama siapa'."],
-["{I} cheur=nama {N}", "{I}ชื่อ{N}", "nama saya {N}"],
-["sabai=sihat dee=baik mai=tak?", "สบายดีไหม", "apa khabar?", "'mai' di hujung ayat menjadikannya soalan ya atau tidak."],
-["sabai=sihat dee=baik {P}", "สบายดี{P}", "khabar baik"],
-["khop=terima khun=kasih {P}", "ขอบคุณ{P}", "terima kasih"],
-["yindee=gembira thee=sebab dai=dapat roojak=kenal {P}", "ยินดีที่ได้รู้จัก{P}", "selamat berkenalan"]
+["sawatdee=helo {P}", "สวัสดี|{P}", "helo / hai", "Boleh guna pagi, petang dan malam."],
+["khun=kamu cheur=nama arai=apa?", "คุณ|ชื่อ|อะไร", "nama kamu siapa?", "Orang Thai tanya 'nama apa', bukan 'nama siapa'."],
+["{I} cheur=nama {N}", "{I}|ชื่อ|{N}", "nama saya {N}"],
+["sabai=sihat dee=baik mai=tak?", "สบาย|ดี|ไหม", "apa khabar?", "'mai' di hujung ayat menjadikannya soalan ya atau tidak."],
+["sabai=sihat dee=baik {P}", "สบาย|ดี|{P}", "khabar baik"],
+["khop=terima khun=kasih {P}", "ขอบ|คุณ|{P}", "terima kasih"],
+["yindee=gembira thee=sebab dai=dapat roojak=kenal {P}", "ยินดี|ที่|ได้|รู้จัก|{P}", "selamat berkenalan"]
 ],
 B: [
-["khun=kamu maa=datang jaak=dari nai=mana?", "คุณมาจากไหน", "kamu dari mana?"],
-["{I} maa=datang jaak=dari maalesia=Malaysia", "{I}มาจากมาเลเซีย", "saya dari Malaysia"],
-["khun=kamu aayu=umur thaorai=berapa?", "คุณอายุเท่าไหร่", "umur kamu berapa?", "Di Thailand soalan ni biasa. Mereka nak tahu siapa kakak, siapa adik."],
-["khor=minta thot=maaf {P}", "ขอโทษ{P}", "minta maaf"],
-["mai=tak pen=jadi rai=apa", "ไม่เป็นไร", "tak apa", "Ayat paling Thai sekali. Boleh juga jadi 'sama-sama'."],
+["khun=kamu maa=datang jaak=dari nai=mana?", "คุณ|มา|จาก|ไหน", "kamu dari mana?"],
+["{I} maa=datang jaak=dari maalesia=Malaysia", "{I}|มา|จาก|มาเลเซีย", "saya dari Malaysia"],
+["khun=kamu aayu=umur thaorai=berapa?", "คุณ|อายุ|เท่าไหร่", "umur kamu berapa?", "Di Thailand soalan ni biasa. Mereka nak tahu siapa kakak, siapa adik."],
+["khor=minta thot=maaf {P}", "ขอ|โทษ|{P}", "minta maaf"],
+["mai=tak pen=jadi rai=apa", "ไม่|เป็น|ไร", "tak apa", "Ayat paling Thai sekali. Boleh juga jadi 'sama-sama'."],
 ["chai=ya", "ใช่", "ya, betul"],
-["mai=bukan chai=ya", "ไม่ใช่", "bukan", "'mai' di depan bermaksud 'tak' atau 'bukan'."],
-["laew=nanti jer=jumpa gan=sama-sama", "แล้วเจอกัน", "jumpa lagi"]
+["mai=bukan chai=ya", "ไม่|ใช่", "bukan", "'mai' di depan bermaksud 'tak' atau 'bukan'."],
+["laew=nanti jer=jumpa gan=sama-sama", "แล้ว|เจอ|กัน", "jumpa lagi"]
 ]},
 kedai: {
 A: [
-["sip=sepuluh et=satu", "สิบเอ็ด", "sebelas (11)", "Hujung 1 selepas puluh jadi 'et', bukan 'neung'."],
-["saam=tiga sip=puluh", "สามสิบ", "tiga puluh (30)", "30 ke atas ikut biasa. Hanya 20 yang pelik."],
-["haa=lima sip=puluh", "ห้าสิบ", "lima puluh (50)"],
-["neung=satu roi=ratus", "หนึ่งร้อย", "seratus (100)"],
-["sorng=dua roi=ratus haa=lima sip=puluh", "สองร้อยห้าสิบ", "dua ratus lima puluh (250)"],
-["neung=satu phan=ribu", "หนึ่งพัน", "seribu (1,000)"],
-["gee=berapa baat=baht?", "กี่บาท", "berapa baht?"]
+["sip=sepuluh et=satu", "สิบ|เอ็ด", "sebelas (11)", "Hujung 1 selepas puluh jadi 'et', bukan 'neung'."],
+["saam=tiga sip=puluh", "สาม|สิบ", "tiga puluh (30)", "30 ke atas ikut biasa. Hanya 20 yang pelik."],
+["haa=lima sip=puluh", "ห้า|สิบ", "lima puluh (50)"],
+["neung=satu roi=ratus", "หนึ่ง|ร้อย", "seratus (100)"],
+["sorng=dua roi=ratus haa=lima sip=puluh", "สอง|ร้อย|ห้า|สิบ", "dua ratus lima puluh (250)"],
+["neung=satu phan=ribu", "หนึ่ง|พัน", "seribu (1,000)"],
+["gee=berapa baat=baht?", "กี่|บาท", "berapa baht?"]
 ],
 B: [
-["an=benda nee=ini thaorai=berapa {P}?", "อันนี้เท่าไหร่{Q}", "yang ini berapa?"],
-["thang=se- mot=mua thaorai=berapa {P}?", "ทั้งหมดเท่าไหร่{Q}", "semua sekali berapa?"],
-["sa-gaen=scan dai=boleh mai=tak?", "สแกนได้ไหม", "boleh scan QR tak?"],
-["jaai=bayar ngern=duit sot=segar", "จ่ายเงินสด", "bayar tunai", "Maksud asalnya 'duit segar'."],
-["mee=ada thorn=baki mai=tak?", "มีทอนไหม", "ada duit baki tak?"],
-["mai=tak ao=nak thung=beg_plastik {P}", "ไม่เอาถุง{P}", "tak nak beg plastik"]
+["an=benda nee=ini thaorai=berapa {P}?", "อัน|นี้|เท่าไหร่|{Q}", "yang ini berapa?"],
+["thang=se- mot=mua thaorai=berapa {P}?", "ทั้ง|หมด|เท่าไหร่|{Q}", "semua sekali berapa?"],
+["sa-gaen=scan dai=boleh mai=tak?", "สแกน|ได้|ไหม", "boleh scan QR tak?"],
+["jaai=bayar ngern=duit sot=segar", "จ่าย|เงิน|สด", "bayar tunai", "Maksud asalnya 'duit segar'."],
+["mee=ada thorn=baki mai=tak?", "มี|ทอน|ไหม", "ada duit baki tak?"],
+["mai=tak ao=nak thung=beg_plastik {P}", "ไม่|เอา|ถุง|{P}", "tak nak beg plastik"]
 ]},
 makan: {
 A: [
-["hiw=lapar maak=sangat", "หิวมาก", "lapar sangat", "'maak' di belakang = 'sangat'. Boleh tambah pada banyak perkataan."],
-["hiw=lapar naam=air", "หิวน้ำ", "dahaga", "Maksud asalnya 'lapar air'."],
-["gin=makan khao=nasi reur=atau yang=belum?", "กินข้าวหรือยัง", "dah makan ke belum?", "Selalu dipakai sebagai cara tanya khabar."],
-["khor=minta menoo=menu noi=sikit {P}", "ขอเมนูหน่อย{P}", "minta menu", "'noi' melembutkan permintaan, macam 'sikit' dalam 'tolong sikit'."],
-["khao=nasi phat=goreng gai=ayam", "ข้าวผัดไก่", "nasi goreng ayam"],
-["naam=air plao=kosong", "น้ำเปล่า", "air kosong"],
-["chaa=teh yen=sejuk", "ชาเย็น", "teh ais Thai"],
-["aroi=sedap maak=sangat", "อร่อยมาก", "sedap sangat"]
+["hiw=lapar maak=sangat", "หิว|มาก", "lapar sangat", "'maak' di belakang = 'sangat'. Boleh tambah pada banyak perkataan."],
+["hiw=lapar naam=air", "หิว|น้ำ", "dahaga", "Maksud asalnya 'lapar air'."],
+["gin=makan khao=nasi reur=atau yang=belum?", "กิน|ข้าว|หรือ|ยัง", "dah makan ke belum?", "Selalu dipakai sebagai cara tanya khabar."],
+["khor=minta menoo=menu noi=sikit {P}", "ขอ|เมนู|หน่อย|{P}", "minta menu", "'noi' melembutkan permintaan, macam 'sikit' dalam 'tolong sikit'."],
+["khao=nasi phat=goreng gai=ayam", "ข้าว|ผัด|ไก่", "nasi goreng ayam"],
+["naam=air plao=kosong", "น้ำ|เปล่า", "air kosong"],
+["chaa=teh yen=sejuk", "ชา|เย็น", "teh ais Thai"],
+["aroi=sedap maak=sangat", "อร่อย|มาก", "sedap sangat"]
 ],
 B: [
-["ao=nak an=benda nee=ini {P}", "เอาอันนี้{P}", "nak yang ini"],
-["mai=tak phet=pedas", "ไม่เผ็ด", "tak pedas"],
-["phet=pedas nit=sikit noi=sikit", "เผ็ดนิดหน่อย", "pedas sikit", "Pedas sikit orang Thai masih pedas. Hati-hati."],
-["{I} mai=tak gin=makan moo=babi", "{I}ไม่กินหมู", "saya tak makan babi"],
-["mee=ada aahaan=makanan halal=halal mai=tak?", "มีอาหารฮาลาลไหม", "ada makanan halal tak?"],
-["mai=tak sai=letak naam-taan=gula", "ไม่ใส่น้ำตาล", "tak nak letak gula"],
-["gin=makan thee=di nee=sini", "กินที่นี่", "makan sini"],
-["hor=bungkus glap=balik baan=rumah", "ห่อกลับบ้าน", "bungkus", "'glap baan' = balik rumah."],
-["chek=kira bin=bil {P}", "เช็คบิล{P}", "kira (minta bil)"]
+["ao=nak an=benda nee=ini {P}", "เอา|อัน|นี้|{P}", "nak yang ini"],
+["mai=tak phet=pedas", "ไม่|เผ็ด", "tak pedas"],
+["phet=pedas nit=sikit noi=sikit", "เผ็ด|นิด|หน่อย", "pedas sikit", "Pedas sikit orang Thai masih pedas. Hati-hati."],
+["{I} mai=tak gin=makan moo=babi", "{I}|ไม่|กิน|หมู", "saya tak makan babi"],
+["mee=ada aahaan=makanan halal=halal mai=tak?", "มี|อาหาร|ฮาลาล|ไหม", "ada makanan halal tak?"],
+["mai=tak sai=letak naam-taan=gula", "ไม่|ใส่|น้ำตาล", "tak nak letak gula"],
+["gin=makan thee=di nee=sini", "กิน|ที่|นี่", "makan sini"],
+["hor=bungkus glap=balik baan=rumah", "ห่อ|กลับ|บ้าน", "bungkus", "'glap baan' = balik rumah."],
+["chek=kira bin=bil {P}", "เช็ค|บิล|{P}", "kira (minta bil)"]
 ]},
 jalan: {
 A: [
-["pai=pergi nai=mana?", "ไปไหน", "nak pergi mana?", "Jiran Thai selalu tegur macam ni. Ia salam, bukan soal siasat."],
-["{I} yaak=nak pai=pergi talaat=pasar", "{I}อยากไปตลาด", "saya nak pergi pasar"],
-["hong=bilik naam=air yoo=ada thee=di nai=mana {P}?", "ห้องน้ำอยู่ที่ไหน{Q}", "tandas kat mana?", "Tukar perkataan depan untuk tanya tempat lain: ... yoo thee nai?"],
-["sathaanee=stesen rot=kenderaan fai=api", "สถานีรถไฟ", "stesen kereta api"],
-["sanaam=padang bin=terbang", "สนามบิน", "lapangan terbang"],
-["rohng=bangunan raem=menginap", "โรงแรม", "hotel"],
+["pai=pergi nai=mana?", "ไป|ไหน", "nak pergi mana?", "Jiran Thai selalu tegur macam ni. Ia salam, bukan soal siasat."],
+["{I} yaak=nak pai=pergi talaat=pasar", "{I}|อยาก|ไป|ตลาด", "saya nak pergi pasar"],
+["hong=bilik naam=air yoo=ada thee=di nai=mana {P}?", "ห้อง|น้ำ|อยู่|ที่|ไหน|{Q}", "tandas kat mana?", "Tukar perkataan depan untuk tanya tempat lain: ... yoo thee nai?"],
+["sathaanee=stesen rot=kenderaan fai=api", "สถานี|รถ|ไฟ", "stesen kereta api"],
+["sanaam=padang bin=terbang", "สนาม|บิน", "lapangan terbang"],
+["rohng=bangunan raem=menginap", "โรง|แรม", "hotel"],
 ["thalay=laut", "ทะเล", "laut / pantai"],
 ["matsayit=masjid", "มัสยิด", "masjid"]
 ],
 B: [
-["liao=belok sai=kiri", "เลี้ยวซ้าย", "belok kiri"],
-["liao=belok khwaa=kanan", "เลี้ยวขวา", "belok kanan"],
-["trong=lurus pai=pergi", "ตรงไป", "jalan terus"],
-["jort=berhenti trong=tempat nee=ini {P}", "จอดตรงนี้{P}", "berhenti sini"],
-["glai=jauh mai=tak?", "ไกลไหม", "jauh tak?", "Nada rata = jauh. Nada jatuh = dekat. Dengar betul-betul."],
-["chuay=tolong pert=buka mee-ter=meter noi=sikit {P}", "ช่วยเปิดมิเตอร์หน่อย{P}", "tolong buka meter"],
-["rot=kereta tit=tersangkut", "รถติด", "jalan jem"],
-["{I} long=sesat thaang=jalan", "{I}หลงทาง", "saya sesat"]
+["liao=belok sai=kiri", "เลี้ยว|ซ้าย", "belok kiri"],
+["liao=belok khwaa=kanan", "เลี้ยว|ขวา", "belok kanan"],
+["trong=lurus pai=pergi", "ตรง|ไป", "jalan terus"],
+["jort=berhenti trong=tempat nee=ini {P}", "จอด|ตรง|นี้|{P}", "berhenti sini"],
+["glai=jauh mai=tak?", "ไกล|ไหม", "jauh tak?", "Nada rata = jauh. Nada jatuh = dekat. Dengar betul-betul."],
+["chuay=tolong pert=buka mee-ter=meter noi=sikit {P}", "ช่วย|เปิด|มิเตอร์|หน่อย|{P}", "tolong buka meter"],
+["rot=kereta tit=tersangkut", "รถ|ติด", "jalan jem"],
+["{I} long=sesat thaang=jalan", "{I}|หลง|ทาง", "saya sesat"]
 ]},
 pasar: {
 A: [
-["seua=baju yeut=anjal", "เสื้อยืด", "baju T"],
-["seua=baju gan=tahan naao=sejuk", "เสื้อกันหนาว", "baju sejuk"],
+["seua=baju yeut=anjal", "เสื้อ|ยืด", "baju T"],
+["seua=baju gan=tahan naao=sejuk", "เสื้อ|กัน|หนาว", "baju sejuk"],
 ["graprohng=skirt", "กระโปรง", "skirt"],
-["thung=beg thao=kaki", "ถุงเท้า", "stokin", "Beg untuk kaki. Masuk akal."],
-["khem=jarum khat=ikat", "เข็มขัด", "tali pinggang"],
+["thung=beg thao=kaki", "ถุง|เท้า", "stokin", "Beg untuk kaki. Masuk akal."],
+["khem=jarum khat=ikat", "เข็ม|ขัด", "tali pinggang"],
 ["muak=topi", "หมวก", "topi", "Bukan rasa muak, ya."],
 ["grapao=beg", "กระเป๋า", "beg"],
-["waen=cermin taa=mata", "แว่นตา", "cermin mata", "'taa' = mata. Kamu dah tahu yang ni."]
+["waen=cermin taa=mata", "แว่น|ตา", "cermin mata", "'taa' = mata. Kamu dah tahu yang ni."]
 ],
 B: [
-["{I} sai=pakai seua=baju see=warna dam=hitam", "{I}ใส่เสื้อสีดำ", "saya pakai baju hitam"],
-["lorng=cuba dai=boleh mai=tak {P}?", "ลองได้ไหม{Q}", "boleh cuba tak?"],
-["lek=kecil pai=terlalu", "เล็กไป", "kecil sangat", "'pai' selepas sifat = 'terlalu'."],
-["yai=besar pai=terlalu", "ใหญ่ไป", "besar sangat"],
-["mee=ada sai=saiz yai=besar gwaa=lebih nee=ini mai=tak?", "มีไซส์ใหญ่กว่านี้ไหม", "ada saiz besar lagi tak?"],
-["phaeng=mahal pai=terlalu", "แพงไป", "mahal sangat"],
-["lot=kurang noi=sikit dai=boleh mai=tak {P}?", "ลดหน่อยได้ไหม{Q}", "boleh kurang sikit tak?", "Senyum masa cakap. Memang jalan."],
-["ao=nak sorng=dua tua=helai {P}", "เอาสองตัว{P}", "nak dua helai"],
-["suay=cantik maak=sangat", "สวยมาก", "cantik sangat", "Sebut dengan nada naik. Kalau nada rata, bunyinya jadi 'malang'."]
+["{I} sai=pakai seua=baju see=warna dam=hitam", "{I}|ใส่|เสื้อ|สี|ดำ", "saya pakai baju hitam"],
+["lorng=cuba dai=boleh mai=tak {P}?", "ลอง|ได้|ไหม|{Q}", "boleh cuba tak?"],
+["lek=kecil pai=terlalu", "เล็ก|ไป", "kecil sangat", "'pai' selepas sifat = 'terlalu'."],
+["yai=besar pai=terlalu", "ใหญ่|ไป", "besar sangat"],
+["mee=ada sai=saiz yai=besar gwaa=lebih nee=ini mai=tak?", "มี|ไซส์|ใหญ่|กว่า|นี้|ไหม", "ada saiz besar lagi tak?"],
+["phaeng=mahal pai=terlalu", "แพง|ไป", "mahal sangat"],
+["lot=kurang noi=sikit dai=boleh mai=tak {P}?", "ลด|หน่อย|ได้|ไหม|{Q}", "boleh kurang sikit tak?", "Senyum masa cakap. Memang jalan."],
+["ao=nak sorng=dua tua=helai {P}", "เอา|สอง|ตัว|{P}", "nak dua helai"],
+["suay=cantik maak=sangat", "สวย|มาก", "cantik sangat", "Sebut dengan nada naik. Kalau nada rata, bunyinya jadi 'malang'."]
 ]},
 kafe: {
 A: [
-["dee=baik jai=hati", "ดีใจ", "gembira", "'jai' = hati. Banyak perasaan Thai guna perkataan ni."],
-["sia=rosak jai=hati", "เสียใจ", "sedih"],
+["dee=baik jai=hati", "ดี|ใจ", "gembira", "'jai' = hati. Banyak perasaan Thai guna perkataan ni."],
+["sia=rosak jai=hati", "เสีย|ใจ", "sedih"],
 ["neuay=penat", "เหนื่อย", "penat"],
 ["beua=bosan", "เบื่อ", "bosan"],
 ["grot=marah", "โกรธ", "marah"],
 ["glua=takut", "กลัว", "takut"],
-["teun=bangun ten=menari", "ตื่นเต้น", "teruja / berdebar"],
-["nguang=mengantuk norn=tidur", "ง่วงนอน", "mengantuk"]
+["teun=bangun ten=menari", "ตื่น|เต้น", "teruja / berdebar"],
+["nguang=mengantuk norn=tidur", "ง่วง|นอน", "mengantuk"]
 ],
 B: [
-["pen=jadi arai=apa?", "เป็นอะไร", "kenapa ni?", "Tanya bila kawan nampak sedih atau sakit."],
-["{I} chorp=suka maak=sangat", "{I}ชอบมาก", "saya suka sangat"],
-["mai=tak chorp=suka", "ไม่ชอบ", "tak suka"],
-["khit=fikir theung=sampai", "คิดถึง", "rindu"],
-["{I} rak=sayang khun=kamu", "{I}รักคุณ", "saya sayang kamu"],
-["sanuk=seronok maak=sangat", "สนุกมาก", "seronok sangat"],
-["soo=lawan soo=lawan", "สู้ๆ", "semangat! / boleh punya!"],
-["yaa=jangan khit=fikir maak=banyak", "อย่าคิดมาก", "jangan fikir sangat"],
-["hen=nampak duay=juga", "เห็นด้วย", "setuju"]
+["pen=jadi arai=apa?", "เป็น|อะไร", "kenapa ni?", "Tanya bila kawan nampak sedih atau sakit."],
+["{I} chorp=suka maak=sangat", "{I}|ชอบ|มาก", "saya suka sangat"],
+["mai=tak chorp=suka", "ไม่|ชอบ", "tak suka"],
+["khit=fikir theung=sampai", "คิด|ถึง", "rindu"],
+["{I} rak=sayang khun=kamu", "{I}|รัก|คุณ", "saya sayang kamu"],
+["sanuk=seronok maak=sangat", "สนุก|มาก", "seronok sangat"],
+["soo=lawan soo=lawan", "สู้|ๆ", "semangat! / boleh punya!"],
+["yaa=jangan khit=fikir maak=banyak", "อย่า|คิด|มาก", "jangan fikir sangat"],
+["hen=nampak duay=juga", "เห็น|ด้วย", "setuju"]
 ]},
 farmasi: {
 A: [
-["chuay=tolong duay=juga!", "ช่วยด้วย", "tolong!", "Untuk kecemasan. Jerit je."],
-["{I} mai=tak khao=masuk jai=hati", "{I}ไม่เข้าใจ", "saya tak faham"],
-["khao=masuk jai=hati laew=dah", "เข้าใจแล้ว", "dah faham"],
-["phoot=cakap chaa=perlahan chaa=perlahan noi=sikit", "พูดช้าๆหน่อย", "cakap perlahan sikit"],
-["phoot=cakap eek=lagi thee=sekali dai=boleh mai=tak?", "พูดอีกทีได้ไหม", "boleh ulang sekali lagi tak?"],
-["{I} phoot=cakap thai=Thai dai=boleh nit=sikit noi=sikit", "{I}พูดไทยได้นิดหน่อย", "saya boleh cakap Thai sikit"],
-["an=benda nee=ini riak=panggil waa=sebagai arai=apa?", "อันนี้เรียกว่าอะไร", "yang ini dipanggil apa?", "Ayat ajaib. Tunjuk apa-apa dan belajar perkataan baru."],
-["mai=tak roo=tahu", "ไม่รู้", "tak tahu"]
+["chuay=tolong duay=juga!", "ช่วย|ด้วย", "tolong!", "Untuk kecemasan. Jerit je."],
+["{I} mai=tak khao=masuk jai=hati", "{I}|ไม่|เข้า|ใจ", "saya tak faham"],
+["khao=masuk jai=hati laew=dah", "เข้า|ใจ|แล้ว", "dah faham"],
+["phoot=cakap chaa=perlahan chaa=perlahan noi=sikit", "พูด|ช้า|ๆ|หน่อย", "cakap perlahan sikit"],
+["phoot=cakap eek=lagi thee=sekali dai=boleh mai=tak?", "พูด|อีก|ที|ได้|ไหม", "boleh ulang sekali lagi tak?"],
+["{I} phoot=cakap thai=Thai dai=boleh nit=sikit noi=sikit", "{I}|พูด|ไทย|ได้|นิด|หน่อย", "saya boleh cakap Thai sikit"],
+["an=benda nee=ini riak=panggil waa=sebagai arai=apa?", "อัน|นี้|เรียก|ว่า|อะไร", "yang ini dipanggil apa?", "Ayat ajaib. Tunjuk apa-apa dan belajar perkataan baru."],
+["mai=tak roo=tahu", "ไม่|รู้", "tak tahu"]
 ],
 B: [
-["{I} mai=tak sabai=sihat", "{I}ไม่สบาย", "saya tak sihat"],
-["puat=sakit hua=kepala", "ปวดหัว", "sakit kepala"],
-["puat=sakit thorng=perut", "ปวดท้อง", "sakit perut"],
-["raan=kedai yaa=ubat yoo=ada thee=di nai=mana?", "ร้านยาอยู่ที่ไหน", "farmasi kat mana?"],
-["{I} phae=alah thua=kacang", "{I}แพ้ถั่ว", "saya alah pada kacang"],
-["grapao=beg haai=hilang", "กระเป๋าหาย", "beg hilang"],
-["riak=panggil tamruat=polis noi=sikit", "เรียกตำรวจหน่อย", "tolong panggil polis"],
-["yeum=pinjam thorasap=telefon noi=sikit dai=boleh mai=tak?", "ยืมโทรศัพท์หน่อยได้ไหม", "boleh pinjam telefon tak?"]
+["{I} mai=tak sabai=sihat", "{I}|ไม่|สบาย", "saya tak sihat"],
+["puat=sakit hua=kepala", "ปวด|หัว", "sakit kepala"],
+["puat=sakit thorng=perut", "ปวด|ท้อง", "sakit perut"],
+["raan=kedai yaa=ubat yoo=ada thee=di nai=mana?", "ร้าน|ยา|อยู่|ที่|ไหน", "farmasi kat mana?"],
+["{I} phae=alah thua=kacang", "{I}|แพ้|ถั่ว", "saya alah pada kacang"],
+["grapao=beg haai=hilang", "กระเป๋า|หาย", "beg hilang"],
+["riak=panggil tamruat=polis noi=sikit", "เรียก|ตำรวจ|หน่อย", "tolong panggil polis"],
+["yeum=pinjam thorasap=telefon noi=sikit dai=boleh mai=tak?", "ยืม|โทรศัพท์|หน่อย|ได้|ไหม", "boleh pinjam telefon tak?"]
 ]},
 malam: {
 A: [
-["haa=5 haa=5 haa=5", "ฮ่าๆๆ", "hahaha (555)", "Dalam chat, orang Thai taip 555."],
-["sut=habis yort=puncak", "สุดยอด", "terbaik!"],
-["jing=betul di=ke?", "จริงดิ", "biar betul?!"],
-["chil=rileks chil=rileks", "ชิลๆ", "rileks je"],
+["haa=5 haa=5 haa=5", "ฮ่า|ๆ|ๆ", "hahaha (555)", "Dalam chat, orang Thai taip 555."],
+["sut=habis yort=puncak", "สุด|ยอด", "terbaik!"],
+["jing=betul di=ke?", "จริง|ดิ", "biar betul?!"],
+["chil=rileks chil=rileks", "ชิล|ๆ", "rileks je"],
 ["ngong=keliru", "งง", "blur / keliru"],
-["khee=suka kiat=malas", "ขี้เกียจ", "malas"],
-["naa=patut rak=sayang", "น่ารัก", "comel"],
+["khee=suka kiat=malas", "ขี้|เกียจ", "malas"],
+["naa=patut rak=sayang", "น่า|รัก", "comel"],
 ["wer=over", "เวอร์", "over sangat", "Dari perkataan Inggeris 'over'."]
 ],
 B: [
-["pai=pergi gan=sama-sama!", "ไปกัน", "jom!"],
-["ror=tunggu paep=sekejap neung=satu", "รอแป๊บนึง", "tunggu jap"],
-["arai=apa na=ya?", "อะไรนะ", "apa dia? (tak dengar)"],
-["yaa=jangan draamaa=drama", "อย่าดราม่า", "jangan drama"],
+["pai=pergi gan=sama-sama!", "ไป|กัน", "jom!"],
+["ror=tunggu paep=sekejap neung=satu", "รอ|แป๊บ|นึง", "tunggu jap"],
+["arai=apa na=ya?", "อะไร|นะ", "apa dia? (tak dengar)"],
+["yaa=jangan draamaa=drama", "อย่า|ดราม่า", "jangan drama"],
 ["fin=puas", "ฟิน", "syok gila", "Untuk makanan sedap, konsert atau crush yang balas mesej."],
 ["nok=burung", "นก", "kena reject / tak dapat", "Maksud asalnya 'burung'. Dipakai bila cinta atau rancangan tak jadi."],
-["pheuan=kawan sanit=rapat", "เพื่อนสนิท", "kawan baik"],
-["thaai=ambil roop=gambar hai=untuk noi=sikit dai=boleh mai=tak?", "ถ่ายรูปให้หน่อยได้ไหม", "boleh tolong ambilkan gambar?"]
+["pheuan=kawan sanit=rapat", "เพื่อน|สนิท", "kawan baik"],
+["thaai=ambil roop=gambar hai=untuk noi=sikit dai=boleh mai=tak?", "ถ่าย|รูป|ให้|หน่อย|ได้|ไหม", "boleh tolong ambilkan gambar?"]
 ]}
 };
 
@@ -260,54 +261,54 @@ const STORIES = {
 hostel: {title:'Kawan pertama', steps:[
 W('ploy'),
 N('Kamu baru sampai lobi hostel. Seorang perempuan pandang dan senyum.'),
-L('sawatdee=helo kha=(sopan)!','สวัสดีค่ะ','Helo!'),
+L('sawatdee=helo kha=(sopan)!','สวัสดี|ค่ะ','Helo!'),
 C('sawatdee',['laew jer gan','Ploy angkat kening. Baru jumpa dah nak balik?'],['mai chai','"Bukan"? Bukan apa? Ploy keliru.']),
-L('khun=kamu cheur=nama arai=apa kha=(sopan)?','คุณชื่ออะไรคะ','Nama kamu siapa?'),
+L('khun=kamu cheur=nama arai=apa kha=(sopan)?','คุณ|ชื่อ|อะไร|คะ','Nama kamu siapa?'),
 C('cheur',['maa jaak maalesia','Itu negara. Dia tanya nama.'],['sabai dee','Baguslah sihat. Tapi nama kamu siapa?']),
-L('yindee=gembira thee=sebab dai=dapat roojak=kenal kha=(sopan). chan=saya cheur=nama Ploy=Ploy','ยินดีที่ได้รู้จักค่ะ ฉันชื่อพลอย','Selamat berkenalan. Nama saya Ploy.'),
+L('yindee=gembira thee=sebab dai=dapat roojak=kenal kha=(sopan). chan=saya cheur=nama Ploy=Ploy','ยินดี|ที่|ได้|รู้จัก|ค่ะ| ฉัน|ชื่อ|พลอย','Selamat berkenalan. Nama saya Ploy.'),
 C('yindee thee dai roojak',['khor thot','Minta maaf sebab apa? Kamu tak buat salah pun.'],['mai pen rai','"Tak apa"? Ploy ketawa kecil.']),
-L('khun=kamu maa=datang jaak=dari nai=mana kha=(sopan)?','คุณมาจากไหนคะ','Kamu dari mana?'),
+L('khun=kamu maa=datang jaak=dari nai=mana kha=(sopan)?','คุณ|มา|จาก|ไหน|คะ','Kamu dari mana?'),
 C('maa jaak maalesia',['khun aayu thaorai','Dia tanya negara, kamu tanya umur. Berani.'],['chai','"Ya". Ya apa?']),
 N('Ploy terlanggar meja. Kopi tumpah atas kasut kamu.'),
-L('khor=minta thot=maaf kha=(sopan)!','ขอโทษค่ะ','Minta maaf!','shock'),
+L('khor=minta thot=maaf kha=(sopan)!','ขอ|โทษ|ค่ะ','Minta maaf!','shock'),
 C('mai pen rai',['khop khun','Kamu berterima kasih sebab kasut basah?'],['yindee thee dai roojak','Kopi pun kamu nak berkenalan?']),
-L('laew=nanti jer=jumpa gan=sama-sama na=ya kha=(sopan)','แล้วเจอกันนะคะ','Jumpa lagi ya!'),
+L('laew=nanti jer=jumpa gan=sama-sama na=ya kha=(sopan)','แล้ว|เจอ|กัน|นะ|คะ','Jumpa lagi ya!'),
 C('laew jer gan',['sawatdee','Boleh juga, tapi ada ayat yang lebih sesuai untuk "jumpa lagi".'],['khun cheur arai','Ploy: "...Ploy." Dia dah cakap tadi.'])
 ]},
 kedai: {title:'Sebotol air', steps:[
 W('ton'),
 N('Kamu singgah kedai runcit. Ada sebotol air tanpa tanda harga.'),
-L('sawatdee=helo khrap=(sopan)','สวัสดีครับ','Helo.'),
+L('sawatdee=helo khrap=(sopan)','สวัสดี|ครับ','Helo.'),
 C('an nee thaorai',['khun cheur arai','Dia Ton. Tapi harga air masih misteri.'],['mai ao thung','Beg plastik belakang kira. Harga dulu.']),
-L('sip=sepuluh haa=lima baat=baht khrap=(sopan)','สิบห้าบาทครับ','Lima belas baht.'),
+L('sip=sepuluh haa=lima baat=baht khrap=(sopan)','สิบ|ห้า|บาท|ครับ','Lima belas baht.'),
 Q('Berapa kamu kena bayar?','15 baht','50 baht','25 baht'),
 N('Kamu ambil roti pula. Ton kira semua sekali.'),
-L('thang=se- mot=mua see=empat sip=puluh haa=lima baat=baht','ทั้งหมดสี่สิบห้าบาท','Semuanya empat puluh lima baht.'),
+L('thang=se- mot=mua see=empat sip=puluh haa=lima baat=baht','ทั้ง|หมด|สี่|สิบ|ห้า|บาท','Semuanya empat puluh lima baht.'),
 Q('Jumlahnya berapa?','45 baht','54 baht','415 baht'),
 N('Alamak, tak ada tunai. Kamu nampak kod QR di kaunter.'),
 C('sa-gaen dai mai',['neung phan','Seribu? Untuk roti dan air?'],['laew jer gan','Eh, bayar dulu baru pergi.']),
-L('dai=boleh khrap=(sopan). ao=nak thung=beg_plastik mai=tak?','ได้ครับ เอาถุงไหม','Boleh. Nak beg plastik tak?'),
+L('dai=boleh khrap=(sopan). ao=nak thung=beg_plastik mai=tak?','ได้|ครับ| เอา|ถุง|ไหม','Boleh. Nak beg plastik tak?'),
 N('Kamu ada beg sendiri.'),
 C('mai ao thung',['haa sip','Lima puluh beg plastik? Ton mula mengira.'],['sip et','Sebelas beg? Kamu beli satu roti je.']),
-L('khop=terima khun=kasih khrap=(sopan)','ขอบคุณครับ','Terima kasih.'),
+L('khop=terima khun=kasih khrap=(sopan)','ขอบ|คุณ|ครับ','Terima kasih.'),
 C('khop khun',['khor thot','Tak perlu minta maaf. Kamu pelanggan yang baik.'],['mai chai','"Bukan"? Ton garu kepala.'])
 ]},
 makan: {title:'Gerai Paa Noi', steps:[
 W('paa'),
 N('Bau bawang goreng tarik kamu ke gerai Paa Noi. Dalam cerita ni, kamu tak makan babi.'),
-L('gin=makan khao=nasi reur=atau yang=belum jaa=sayang?','กินข้าวหรือยังจ๊ะ','Dah makan ke belum, sayang?'),
+L('gin=makan khao=nasi reur=atau yang=belum jaa=sayang?','กิน|ข้าว|หรือ|ยัง|จ๊ะ','Dah makan ke belum, sayang?'),
 C('hiw maak',['aroi maak','Belum makan dah cakap sedap. Paa Noi suka kamu.'],['chek bin','Nak bayar apa? Belum order pun.']),
-L('ao=nak arai=apa jaa=sayang?','เอาอะไรจ๊ะ','Nak apa, sayang?'),
+L('ao=nak arai=apa jaa=sayang?','เอา|อะไร|จ๊ะ','Nak apa, sayang?'),
 C('khao phat gai',['hor glap baan','Nak bungkus apa? Pilih makanan dulu.'],['mai phet','Tak pedas. Okey. Tapi makanan apa?']),
-L('sai=letak moo=babi mai=tak?','ใส่หมูไหม','Nak letak babi tak?'),
+L('sai=letak moo=babi mai=tak?','ใส่|หมู|ไหม','Nak letak babi tak?'),
 C('mai gin moo',['aroi maak','Eh, itu macam setuju. Paa Noi dah capai mangkuk babi!'],['ao an nee','Kamu tunjuk babi. Paa Noi dah nak masukkan!']),
-L('dai=boleh jaa=sayang. phet=pedas mai=tak?','ได้จ้ะ เผ็ดไหม','Boleh. Nak pedas tak?'),
+L('dai=boleh jaa=sayang. phet=pedas mai=tak?','ได้|จ้ะ| เผ็ด|ไหม','Boleh. Nak pedas tak?'),
 N('Kamu nak pedas sikit je.'),
 C('phet nit noi',['mai phet','Paa Noi masak tanpa cili langsung. Kamu nak sikit tadi.'],['mai sai naam-taan','Nasi goreng memang tak letak gula, sayang.']),
-L('gin=makan thee=di nee=sini reur=atau glap=balik baan=rumah?','กินที่นี่หรือกลับบ้าน','Makan sini atau bawa balik?'),
+L('gin=makan thee=di nee=sini reur=atau glap=balik baan=rumah?','กิน|ที่|นี่|หรือ|กลับ|บ้าน','Makan sini atau bawa balik?'),
 N('Ada satu kerusi kosong. Kamu nak duduk.'),
 C('gin thee nee',['hor glap baan','Paa Noi dah ikat plastik. Kerusi tu nampak kecewa.'],['hiw naam','Air ada. Tapi nak makan kat mana?']),
-L('aroi=sedap mai=tak?','อร่อยไหม','Sedap tak?'),
+L('aroi=sedap mai=tak?','อร่อย|ไหม','Sedap tak?'),
 C('aroi maak',['mai phet','Paa Noi ambil cili lagi. Hati-hati.'],['khor menoo noi','Menu? Pinggan kamu dah kosong.']),
 N('Kenyang. Masa untuk bayar.'),
 C('chek bin',['gin khao reur yang','Paa Noi dah makan, terima kasih. Bil macam mana?'],['chaa yen','Segelas teh ais sampai. Sedap, tapi bil belum.'])
@@ -315,36 +316,36 @@ C('chek bin',['gin khao reur yang','Paa Noi dah makan, terima kasih. Bil macam m
 jalan: {title:'Teksi Lung Chai', steps:[
 W('lung'),
 N('Teksi merah jambu berhenti depan kamu.'),
-L('pai=pergi nai=mana khrap=(sopan)?','ไปไหนครับ','Nak pergi mana?'),
+L('pai=pergi nai=mana khrap=(sopan)?','ไป|ไหน|ครับ','Nak pergi mana?'),
 C('yaak pai talaat',['rot tit','Memang jem. Tapi nak pergi mana?'],['long thaang','Belum naik dah sesat?']),
 N('Lung Chai mula memandu. Meter dia gelap.'),
 C('chuay pert mee-ter noi',['jort trong nee','Teksi berhenti. Kamu baru gerak 10 meter.'],['glai mai','"Tak jauh," katanya. Meter masih tutup.']),
-L('dai=boleh khrap=(sopan). oh=oh, rot=kereta tit=tersangkut maak=sangat!','ได้ครับ โอ้ รถติดมาก','Boleh. Oh, jem teruk!','shock'),
+L('dai=boleh khrap=(sopan). oh=oh, rot=kereta tit=tersangkut maak=sangat!','ได้|ครับ| โอ้| รถ|ติด|มาก','Boleh. Oh, jem teruk!','shock'),
 Q('Apa Lung Chai cakap?','Jalan jem teruk','Kereta rosak','Kita dah sampai'),
 N('Akhirnya jalan lega. Pasar ada di sebelah kiri.'),
 C('liao sai',['liao khwaa','Kanan? Kamu masuk parkir hospital.'],['trong pai','Terus... dan pasar makin jauh di cermin belakang.']),
 N('Itu dia, pintu pasar!'),
 C('jort trong nee',['sanaam bin','Lapangan terbang?! Lung Chai dah pusing stereng.'],['trong pai','Kamu terlepas pintu masuk.']),
-L('paet=lapan sip=puluh haa=lima baat=baht khrap=(sopan)','แปดสิบห้าบาทครับ','Lapan puluh lima baht.'),
+L('paet=lapan sip=puluh haa=lima baat=baht khrap=(sopan)','แปด|สิบ|ห้า|บาท|ครับ','Lapan puluh lima baht.'),
 Q('Tambang berapa?','85 baht','58 baht','850 baht')
 ]},
 pasar: {title:'Tawar sampai jadi', steps:[
 W('jeh'),
 N('Ada baju hitam yang cun di gerai Jeh Dao. Kamu nak cuba dulu.'),
-L('sawatdee=helo kha=(sopan). suay=cantik na=kan!','สวัสดีค่ะ สวยนะ','Helo. Cantik kan!'),
+L('sawatdee=helo kha=(sopan). suay=cantik na=kan!','สวัสดี|ค่ะ| สวย|นะ','Helo. Cantik kan!'),
 C('lorng dai mai',['phaeng pai','Dia belum sebut harga pun.'],['rorng-thao','Kasut? Kamu pegang baju.']),
-L('dai=boleh kha=(sopan)!','ได้ค่ะ','Boleh!'),
+L('dai=boleh kha=(sopan)!','ได้|ค่ะ','Boleh!'),
 N('Kamu sarung. Lengan tersangkut. Ketat.'),
 C('lek pai',['yai pai','Besar? Kamu tak boleh bernafas.'],['suay maak','Cantik memang cantik. Tapi butang dah nak tercabut.']),
-L('or=oh, rer=ya_ke?','อ๋อ เหรอ','Oh, ya ke?'),
+L('or=oh, rer=ya_ke?','อ๋อ| เหรอ','Oh, ya ke?'),
 C('mee sai yai gwaa nee mai',['ao sorng tua','Dua helai baju yang sama ketat?'],['grapao','Beg tak akan melonggarkan baju ni.']),
 N('Saiz baru muat elok. Sekarang tanya harga.'),
 C('an nee thaorai',['see daeng','Warna merah? Kamu baru jatuh cinta dengan yang hitam.'],['lot noi dai mai','Sabar. Tahu harga dulu, baru tawar.']),
-L('saam=tiga roi=ratus baat=baht kha=(sopan)','สามร้อยบาทค่ะ','Tiga ratus baht.'),
+L('saam=tiga roi=ratus baat=baht kha=(sopan)','สาม|ร้อย|บาท|ค่ะ','Tiga ratus baht.'),
 C('phaeng pai',['ao sorng tua','Jeh Dao gembira. Dompet kamu tidak.'],['khop khun','Itu macam setuju bayar 300!']),
-L('phaeng=mahal arai=apa! khorng=barang dee=baik na=ya','แพงอะไร ของดีนะ','Mahal apanya! Barang baik ni.','shock'),
+L('phaeng=mahal arai=apa! khorng=barang dee=baik na=ya','แพง|อะไร| ของ|ดี|นะ','Mahal apanya! Barang baik ni.','shock'),
 C('lot noi dai mai',['lek pai','Baju ni dah muat. Harga yang tak muat.'],['suay maak','Pujian bagus. Harga masih 300.']),
-L('ao=ambil pai=pergi sorng=dua roi=ratus haa=lima sip=puluh','เอาไปสองร้อยห้าสิบ','Ambillah, dua ratus lima puluh.'),
+L('ao=ambil pai=pergi sorng=dua roi=ratus haa=lima sip=puluh','เอา|ไป|สอง|ร้อย|ห้า|สิบ','Ambillah, dua ratus lima puluh.'),
 Q('Harga baru berapa?','250 baht','205 baht','520 baht'),
 C('khop khun',['lot noi dai mai','Dah kurang 50 baht. Jeh Dao pandang tajam.'],['see khaao','Putih? Hitam tu dah siap bungkus.'])
 ]},
@@ -353,54 +354,54 @@ W('ploy'),
 N('Kamu jumpa Ploy di kafe. Dia kacau kopi tanpa minum.'),
 L('...=...','','...','sad'),
 C('pen arai',['sanuk maak','Seronok sangat? Baca muka dia dulu.'],['beua','Kamu bosan? Kawan kamu tengah sedih.']),
-L('neuay=penat maak=sangat. laew=dan gor=juga sia=rosak jai=hati','เหนื่อยมาก แล้วก็เสียใจ','Penat sangat. Sedih juga.','sad'),
+L('neuay=penat maak=sangat. laew=dan gor=juga sia=rosak jai=hati','เหนื่อย|มาก| แล้ว|ก็|เสีย|ใจ','Penat sangat. Sedih juga.','sad'),
 Q('Apa Ploy rasa?','Penat dan sedih','Lapar dan marah','Takut dan bosan'),
-L('chan=saya khit=fikir theung=sampai mae=mak','ฉันคิดถึงแม่','Saya rindu mak.','sad'),
+L('chan=saya khit=fikir theung=sampai mae=mak','ฉัน|คิด|ถึง|แม่','Saya rindu mak.','sad'),
 C('yaa khit maak',['mai chorp','Kamu tak suka mak dia?!'],['grot','Kenapa kamu pula marah?']),
 N('Bagi dia semangat.'),
 C('soo soo',['glua','Sekarang dua-dua takut.'],['nguang norn','Kamu menguap depan muka dia.']),
-L('khop=terima khun=kasih kha=(sopan). khun=kamu chorp=suka grungthep=Bangkok mai=tak?','ขอบคุณค่ะ คุณชอบกรุงเทพไหม','Terima kasih. Kamu suka Bangkok tak?'),
+L('khop=terima khun=kasih kha=(sopan). khun=kamu chorp=suka grungthep=Bangkok mai=tak?','ขอบ|คุณ|ค่ะ| คุณ|ชอบ|กรุงเทพ|ไหม','Terima kasih. Kamu suka Bangkok tak?'),
 C('chorp maak',['mai chorp','Muka Ploy jatuh balik.'],['rak khun','Soalan pasal Bangkok... Ploy tersedak kopi.']),
-L('wan=hari nee=ini sanuk=seronok mai=tak?','วันนี้สนุกไหม','Hari ni seronok tak?'),
+L('wan=hari nee=ini sanuk=seronok mai=tak?','วัน|นี้|สนุก|ไหม','Hari ni seronok tak?'),
 C('sanuk maak',['pen arai','Ploy: "Saya okey dah. Kamu pula yang pelik."'],['sia jai','Eh, jangan sedih balik!'])
 ]},
 farmasi: {title:'Perut memulas', steps:[
 W('nok'),
 N('Pedas sikit tadi rupanya bukan sikit. Perut kamu memulas. Kamu tahan seorang pejalan kaki. Dalam cerita ni, kamu alah pada kacang.'),
 C('raan yaa yoo thee nai',['riak tamruat noi','Polis tak boleh tangkap perut kamu.'],['grapao haai','Beg kamu ada. Yang hilang kesabaran perut.']),
-L('trong=lurus pai=pergi laew=lepas_tu liao=belok khwaa=kanan khrap=(sopan)','ตรงไปแล้วเลี้ยวขวาครับ','(laju gila, kamu tak dapat tangkap)'),
+L('trong=lurus pai=pergi laew=lepas_tu liao=belok khwaa=kanan khrap=(sopan)','ตรง|ไป|แล้ว|เลี้ยว|ขวา|ครับ','(laju gila, kamu tak dapat tangkap)'),
 C('phoot chaa chaa noi',['khao jai laew','Faham? Kamu jalan ke arah salah.'],['mai sabai','Dia simpati, dan ulang sama laju.']),
-L('trong=lurus pai=pergi... laew=lepas_tu... liao=belok khwaa=kanan','ตรงไป แล้ว เลี้ยวขวา','Jalan terus, lepas tu belok kanan.'),
+L('trong=lurus pai=pergi... laew=lepas_tu... liao=belok khwaa=kanan','ตรง|ไป| แล้ว| เลี้ยว|ขวา','Jalan terus, lepas tu belok kanan.'),
 Q('Macam mana nak ke farmasi?','Jalan terus, lepas tu belok kanan','Belok kiri, lepas tu jalan terus','Patah balik, lepas tu belok kanan'),
 W('wit'),
 N('Kamu sampai di farmasi.'),
-L('pen=jadi arai=apa khrap=(sopan)?','เป็นอะไรครับ','Kenapa ni? Sakit apa?'),
+L('pen=jadi arai=apa khrap=(sopan)?','เป็น|อะไร|ครับ','Kenapa ni? Sakit apa?'),
 C('puat thorng',['puat hua','Dia ambil ubat sakit kepala. Perut kamu protes.'],['mai roo','Dia pandang kamu. Kamu pegang perut. Cuba lagi.']),
-L('phae=alah arai=apa mai=tak?','แพ้อะไรไหม','Ada alah apa-apa tak?'),
+L('phae=alah arai=apa mai=tak?','แพ้|อะไร|ไหม','Ada alah apa-apa tak?'),
 C('phae thua',['puat hua','Itu sakit, bukan alahan.'],['yeum thorasap noi dai mai','Nak telefon siapa? Jawab dulu soalan dia.']),
-L('gin=makan wan=hari la=setiap saam=tiga khrang=kali','กินวันละสามครั้ง','Makan tiga kali sehari.'),
+L('gin=makan wan=hari la=setiap saam=tiga khrang=kali','กิน|วัน|ละ|สาม|ครั้ง','Makan tiga kali sehari.'),
 Q('Berapa kerap nak makan ubat?','Tiga kali sehari','Tiga biji sekali','Selama tiga hari'),
 C('khao jai laew',['mai khao jai','Dia terangkan sekali lagi. Kamu sebenarnya dah faham tadi.'],['chuay duay','Satu farmasi berlari ke arah kamu.'])
 ]},
 malam: {title:'Malam terakhir', steps:[
 W('ploy'),
 N('Lampu pasar malam dah menyala. Ploy lambai dari jauh.'),
-L('pai=pergi gan=sama-sama!','ไปกัน','Jom!'),
+L('pai=pergi gan=sama-sama!','ไป|กัน','Jom!'),
 N('Tali kasut kamu terbuka.'),
 C('ror paep neung',['khee kiat','Malas? Ploy dah penat dandan!'],['nok','Tak ada siapa reject kamu. Ikat je tali tu.']),
-L('Ten=Ten long=sesat thaang=jalan nai=dalam hong=bilik naam=air!','เต็นหลงทางในห้องน้ำ','Ten sesat dalam tandas!','shock'),
+L('Ten=Ten long=sesat thaang=jalan nai=dalam hong=bilik naam=air!','เต็น|หลง|ทาง|ใน|ห้อง|น้ำ','Ten sesat dalam tandas!','shock'),
 C('jing di',['fin','Syok? Kasihan Ten.'],['pheuan sanit','Kawan baik memang. Tapi dia SESAT DALAM TANDAS.']),
-L('jing=betul jing=betul!','จริงๆ','Betul!'),
+L('jing=betul jing=betul!','จริง|ๆ','Betul!'),
 C('haa haa haa',['sia jai','Ploy ketawa, kamu menangis. Suasana pelik.'],['arai na','Ploy ulang lebih kuat. Satu pasar dengar.']),
 W('ten'),
-L('yaa=jangan draamaa=drama na=ya!','อย่าดราม่านะ','Jangan drama ya!','sad'),
+L('yaa=jangan draamaa=drama na=ya!','อย่า|ดราม่า|นะ','Jangan drama ya!','sad'),
 Q('Ten cakap apa?','Jangan drama','Jangan tunggu','Jangan makan'),
 N('Kamu nak gambar bertiga. Ada orang lalu.'),
 C('thaai roop hai noi dai mai',['yeum thorasap noi dai mai','Dia peluk telefon dia dan jalan laju.'],['wer','Kamu kata dia over. Dia terasa.']),
 W('ploy'),
-L('wan=hari nee=ini pen=jadi yang-ngai=macam_mana?','วันนี้เป็นยังไง','Hari ni macam mana?'),
+L('wan=hari nee=ini pen=jadi yang-ngai=macam_mana?','วัน|นี้|เป็น|ยังไง','Hari ni macam mana?'),
 C('sut yort',['ngong','Lepas semua ni masih blur?'],['khee kiat','Malas? Kamu jalan 20 ribu langkah.']),
-L('rao=kita pen=jadi pheuan=kawan sanit=rapat gan=sama-sama laew=dah na=ya','เราเป็นเพื่อนสนิทกันแล้วนะ','Kita dah jadi kawan baik.'),
+L('rao=kita pen=jadi pheuan=kawan sanit=rapat gan=sama-sama laew=dah na=ya','เรา|เป็น|เพื่อน|สนิท|กัน|แล้ว|นะ','Kita dah jadi kawan baik.'),
 C('khop khun',['nok','Kena reject? Dia baru mengaku kawan baik!'],['mai chai','"Bukan"? Ploy pegang dada.'])
 ]}
 };
@@ -483,7 +484,6 @@ dialog h2{font-size:27px}
 .ask .cue{font-weight:600;color:var(--mute);margin-bottom:10px}
 .big{font-size:clamp(28px,7.4vw,40px);font-weight:800;line-height:1.2;text-wrap:balance}
 .big .gl i,.gl.lg i{font-size:17px;font-weight:600}
-.gl.lg b{font-size:clamp(28px,7.4vw,40px)}
 .head{display:flex;gap:14px;align-items:center;margin-bottom:22px}
 .head>:first-child{flex:1}
 .mean{font-size:24px;font-weight:600;margin:16px 0 0;color:var(--green)}
@@ -522,7 +522,6 @@ dialog h2{font-size:27px}
 .bub{background:var(--enamel);border:3px solid var(--ink);border-radius:16px;padding:11px 14px;max-width:88%;position:relative}
 .bub .who{font-weight:600;font-size:15px;color:var(--mute);margin-bottom:3px}
 .bub .rm{font-size:21px;font-weight:800;line-height:1.25}
-.bub .gl b{font-size:20px}
 .bub.npc{align-self:flex-start;border-bottom-left-radius:0}
 .bub.me{align-self:flex-end;border-bottom-right-radius:0;background:var(--yellow)}.bub.me .gl i,.bub.me .who{color:var(--ink)}
 .bub .t{display:flex;gap:10px;align-items:center;justify-content:space-between}
@@ -584,10 +583,12 @@ label{font-weight:600;display:block;margin-bottom:6px}
 .timer{height:10px;background:var(--pink);width:100%;transform-origin:left;flex:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
-.sb{display:flex;gap:5px;align-items:flex-end;color:var(--cobalt);font-weight:600;font-size:16px;line-height:1.2;min-height:32px}
-.sb>span{display:flex;flex-direction:column;align-items:center}
-.sb svg{width:22px;height:14px;color:#C4166A}
-.gl.lg .sb{font-size:20px;margin-top:4px}.gl.lg .sb svg{width:28px;height:18px}
+.th,.thl{font-family:ThaiL,'Noto Sans Thai Looped',sans-serif;font-weight:600;line-height:1.55}
+.gl .th{font-size:19px;min-height:1.55em}.gl b{font-size:18px}.gl{gap:10px 14px}
+.gl.lg{gap:18px 18px}.gl.lg .th{font-size:27px}.gl.lg b{font-size:clamp(24px,6.4vw,29px)}
+.gl{align-items:flex-end}.gl .rs{display:flex}.rs>span{display:flex;flex-direction:column;align-items:center}.rs svg{width:16px;height:12px;margin:0 -5px;color:#C4166A}
+.gl.lg .rs svg{width:22px;height:16px;margin:0 -7px}
+.thl{display:block;font-size:19px}.big .thl{font-size:26px}
 .blob{display:inline-block;width:1.05em;height:1.05em;border-radius:50%;border:3px solid var(--ink);vertical-align:-.16em;margin-right:.4em}
 .tones{display:grid;gap:7px;margin-top:12px}.tones>div{display:flex;gap:14px;align-items:center}.tones svg{width:44px;height:28px;flex:none;color:#C4166A}.tones strong{margin-right:8px}
 .score{display:grid;gap:9px;margin:18px 0 4px;text-align:left}.score>div{display:grid;grid-template-columns:8.6em 1fr 2.6em;gap:10px;align-items:center;font-weight:600}
@@ -639,8 +640,6 @@ jai M;sia R;neuay L;beua L;grot L;glua M;teun L;ten F;nguang F;norn M;chorp F;kh
 phoot F;eek L;thai M;riak F;waa F;roo H;puat L;hua R;thorng H;raan H;phae H;thua L;haai R;tam-ruat ML;yeum M;tho-ra-sap MHL
 sut L;yort F;jing M;di L;chil M;ngong M;khee F;kiat L;naa F;wer F;ror M;paep H;na H;draa-maa MF;fin M;nok H;pheuan F;sa-nit LL;thaai L;roop F;hai F
 khrap H;kha F;chan R;Ploy M;jaa F;oh F;or R;rer R;khorng R;gor F;mae F;grung-thep MF;la H;khrang H;Ten M;yang-ngai MM;rao M`.split(/[;\n]/).forEach(x=>{const m=x.trim().match(/^([\w-]+)(=\w+)? (\w+)$/);const syl=m[1].split('-');if(syl.length!==m[3].length)console.error('Sebutan salah:',x);SEBUT[syl.join('')+(m[2]||'')]=[syl,m[3]]});
-/* tukar ejaan rumi Thai kepada ejaan yang orang Melayu boleh terus baca */
-const ejaMelayu=s=>s.toLowerCase().replace(/^g/,'k').replace(/j/g,'c').replace(/eur/,'eu').replace(/er/,'e').replace(/or/,'o').replace(/oh/,'o').replace(/ee/,'ii').replace(/oo/,'uu').replace(/ae/,'é').replace(/uay$/,'uai').replace(/lay$/,'lei').replace(/^le$/,'lei').replace(/^me$/,'mei');
 const NADA={M:['rata','M2 7H20'],L:['rendah','M2 9Q10 11 20 12'],F:['jatuh','M2 5Q9 -1 20 12'],H:['tinggi','M2 6Q12 6 20 2'],R:['naik','M2 8Q9 15 20 2']};
 const garis=n=>`<svg viewBox="0 0 22 14" role="img" aria-label="nada ${NADA[n][0]}"><path d="${NADA[n][1]}" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg>`;
 /* i = kedudukan dalam ayat. 'mai' di hujung ayat ialah soalan (nada tinggi), di tengah bermaksud 'tak' (nada jatuh) */
@@ -650,9 +649,11 @@ function sebutTok(t,i){
   if(r==='mai'&&ends&&x.g==='tak'&&i>0)n='H';
   if((r==='kha'||r==='jaa')&&x.p.includes('?'))n='H';
   if(r==='kha'&&t[i-1]?.r==='na')n='H';
-  return e[0].map((s,k)=>[ejaMelayu(s),n[k]]);
+  return e[0].map((s,k)=>[s,n[k]]);
 }
-const sebut=(t,i)=>{const e=sebutTok(t,i);return e?`<span class="sb">${e.map(([s,n])=>`<span>${garis(n)}${s}</span>`).join('')}</span>`:'<span class="sb"></span>'};
+/* rumi dengan garis nada di atas setiap suku kata */
+const sebut=(t,i)=>{const x=t[i],e=sebutTok(t,i);if(!e)return null;let at=0;
+  return `<b class="rs">${e.map(([s,n],k)=>{at+=s.length;const h=x.r[at]==='-'?(at++,'-'):'';return`<span>${garis(n)}<span>${s}${h}${k===e.length-1?x.p:''}</span></span>`}).join('')}</b>`};
 
 /* ===== Lukisan (semua SVG asal) ===== */
 const INK='#14235A';
@@ -830,18 +831,22 @@ const parse=raw=>raw.split(' ').map(t=>{
   const m=t.match(/^(.*?)(?:=(.*?))?([?!.,]*)$/);
   return{r:m[1],g:(m[2]||'').replace(/_/g,' '),p:m[3]};
 });
+/* 'คุณ|ชื่อ|อะไร' -> satu perkataan Thai untuk setiap token rumi, dan ayat penuh tanpa | */
+const pecah=(t,th,r)=>{const w=th.split('|');if(th&&w.length!==t.length)console.error('Bilangan perkataan Thai tak sama:',r);t.forEach((x,i)=>x.th=(w[i]||'').trim());return w.join('')};
 const P=[],BY={};
 STOPS.forEach((st,ch)=>PARTS(ch).forEach(part=>PHRASES[st.id][part].forEach(([r,th,m,note])=>{
   const t=parse(r),key=t.filter(x=>x.r[0]!=='{').map(x=>x.r).join(' ');
   if(BY[key])console.error('Frasa berulang:',key);
+  th=pecah(t,th,r);
   P.push(BY[key]={key,t,th,m,note,ch,part});
 })));
+Object.values(STORIES).forEach(v=>v.steps.forEach(s=>{if(s.k==='l'){s.tk=parse(s.r);s.th=s.th?pecah(s.tk,s.th,s.r):''}}));
 const get=k=>{if(!BY[k])throw Error('Tiada frasa: '+k);return BY[k]};
 const pol=()=>S.g==='m'?'khrap':'kha', me=()=>S.g==='m'?'phom':'chan';
-const toks=t=>t.map(x=>x.r==='{P}'?{r:pol(),g:'(sopan)',p:x.p}:x.r==='{I}'?{r:me(),g:'saya',p:x.p}:x.r==='{N}'?{r:S.name,g:'(nama)',p:x.p}:x);
+const toks=t=>t.map(x=>x.r==='{P}'?{r:pol(),g:'(sopan)',p:x.p,th:thai(x.th||'')}:x.r==='{I}'?{r:me(),g:'saya',p:x.p,th:thai(x.th||'')}:x.r==='{N}'?{r:S.name,g:'(nama)',p:x.p,th:''}:x);
 const rumi=p=>toks(p.t).map(x=>x.r+x.p).join(' ');
 const mel=p=>p.m.replace('{N}',S.name);
-const gloss=(t,c='',sb=true)=>{const k=toks(t);return`<div class="gl ${c}">${k.map((x,i)=>`<span class="w"><b>${esc(x.r+x.p)}</b>${sb?sebut(k,i):''}<i>${esc(x.g)}</i></span>`).join('')}</div>`};
+const gloss=(t,c='',sb=true)=>{const k=toks(t);return`<div class="gl ${c}">${k.map((x,i)=>`<span class="w"><span class="th" lang="th">${esc(x.th||'')}</span>${sb&&sebut(k,i)||`<b>${esc(x.r+x.p)}</b>`}<i>${esc(x.g)}</i></span>`).join('')}</div>`};
 const thai=s=>s.replace('{P}',S.g==='m'?'ครับ':'ค่ะ').replace('{Q}',S.g==='m'?'ครับ':'คะ').replace('{I}',S.g==='m'?'ผม':'ฉัน').replace('{N}',S.name);
 const near=(a,b)=>a.m===b.m||rumi(a)===rumi(b)||NEAR.some(g=>g.includes(a.key)&&g.includes(b.key));
 let rnd=Math.random;
@@ -985,10 +990,10 @@ function ask(){
   stopLoop();stopLoop=()=>{};
   const s=z.q[z.i];z.lock=false;let c='',f='';
   const cont='<button class="btn wide" data-a="next">Teruskan</button>';
-  if(s.k==='guide'){c=`<h2 style="font-size:28px">Cara baca</h2><p style="margin-top:8px">Setiap perkataan ada ejaan sebutan berwarna biru. Garis di atasnya tunjuk nada suara:</p><div style="margin:14px 0 4px">${gloss(get('khun cheur arai').t)}</div>${guide()}`;f=cont}
+  if(s.k==='guide'){c=`<h2 style="font-size:28px">Cara baca</h2><p style="margin-top:8px">Atas sekali tulisan Thai, tengah cara sebut, bawah maksudnya. Garis merah jambu tunjuk nada suara:</p><div style="margin:14px 0 4px">${gloss(get('khun cheur arai').t)}</div>${guide()}`;f=cont}
   if(s.k==='intro'){c=`<p class="cue">${s.p.ch===0||S.w[s.p.key]?'Ingat balik':'Frasa baru'}</p><div class="head">${gloss(s.p.t,'lg')}${sayBtn(s.p.key)}</div><p class="mean">${blob(s.p)}${esc(mel(s.p))}</p>${s.p.note?`<p class="note">${s.p.note}</p>`:''}`;f=cont}
   if(s.k==='mc'){const w=wrongs(s.p,3,z.pool);s.o=shuf([s.p,...w]);const L=s.d==='mt';
-    c=`<p class="cue">${s.d==='li'?'Dengar. Apa maksudnya?':L?'Macam mana nak cakap ni dalam Thai?':'Apa maksudnya?'}</p><div class="head">${s.d==='li'?`<div><button class="btn alt" data-a="say" data-v="${esc(s.p.key)}" style="display:flex;gap:12px;align-items:center"><span style="width:28px;display:grid">${IC.say}</span>Dengar lagi</button></div>`:`<div class="big">${L?blob(s.p)+esc(mel(s.p)):esc(rumi(s.p))}</div>${L?'':sayBtn(s.p.key)}`}</div>
+    c=`<p class="cue">${s.d==='li'?'Dengar. Apa maksudnya?':L?'Macam mana nak cakap ni dalam Thai?':'Apa maksudnya?'}</p><div class="head">${s.d==='li'?`<div><button class="btn alt" data-a="say" data-v="${esc(s.p.key)}" style="display:flex;gap:12px;align-items:center"><span style="width:28px;display:grid">${IC.say}</span>Dengar lagi</button></div>`:`<div class="big">${L?blob(s.p)+esc(mel(s.p)):`<span class="thl" lang="th">${esc(thai(s.p.th))}</span>${esc(rumi(s.p))}`}</div>${L?'':sayBtn(s.p.key)}`}</div>
     <div class="opts">${s.o.map((p,i)=>`<button class="opt" data-a="pick" data-v="${i}">${esc(L?rumi(p):mel(p))}</button>`).join('')}</div>`}
   if(s.k==='tiles'){const t=toks(s.p.t).map(x=>x.r),ex=shuf(wrongs(s.p,4).flatMap(p=>toks(p.t).map(x=>x.r)).filter(x=>!t.includes(x)&&x!==S.name)).slice(0,2);s.ans=t;s.bank=shuf([...t,...ex]);s.pick=[];
     c=`<p class="cue">Susun jadi ayat Thai</p><div class="big" style="margin-bottom:18px">${esc(mel(s.p))}</div><div class="tiles line" id="ln" aria-live="polite"></div><div class="tiles" id="bk"></div>`;f='<button class="btn wide" data-a="check" disabled>Semak</button>'}
@@ -1000,7 +1005,7 @@ function ask(){
   onKey=qkey;
   if(z.timed){const t0=performance.now();let raf;const T=8000,f=t=>{z.left=Math.max(0,1-(t-t0)/T);const b=$('.timer');if(b)b.style.transform=`scaleX(${z.left})`;if(z.left<=0)result(false);else raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f);stopLoop=()=>cancelAnimationFrame(raf)}
 }
-const guide=()=>`<div class="tones">${[['M','Suara biasa, tak naik tak turun'],['L','Suara direndahkan'],['F','Mula tinggi, terus jatuh. Macam jawab "Hah!"'],['H','Suara tinggi dan ditahan di atas'],['R','Turun sikit kemudian naik. Macam tanya "Ya?"']].map(([n,t])=>`<div>${garis(n)}<p><strong>${NADA[n][0][0].toUpperCase()+NADA[n][0].slice(1)}</strong>${t}</p></div>`).join('')}</div><dl class="read"><dt>eu</dt><dd>Sebut "u" tapi bibir senyum</dd><dt>é</dt><dd>Macam "a" dalam "cat" (Inggeris)</dd><dt>e</dt><dd>Macam "e" dalam "emak"</dd><dt>kh, th, ph</dt><dd>k, t, p yang ditiup angin. ph bukan f</dd></dl><p class="note">Ejaan biru ikut bunyi Melayu, jadi baca terus. Untuk nada, dengar cikgu kamu juga.</p>`;
+const guide=()=>`<div class="tones">${[['M','Suara biasa, tak naik tak turun'],['L','Suara direndahkan'],['F','Mula tinggi, terus jatuh. Macam jawab "Hah!"'],['H','Suara tinggi dan ditahan di atas'],['R','Turun sikit kemudian naik. Macam tanya "Ya?"']].map(([n,t])=>`<div>${garis(n)}<p><strong>${NADA[n][0][0].toUpperCase()+NADA[n][0].slice(1)}</strong>${t}</p></div>`).join('')}</div><dl class="read"><dt>g, j</dt><dd>Macam "k" dan "c" Melayu: <b>gin</b> = kin, <b>jaak</b> = caak</dd><dt>kh, th, ph</dt><dd>k, t, p yang ditiup angin. ph bukan f</dd><dt>ee, oo, aa</dt><dd>"i", "u" dan "a" yang panjang</dd><dt>eu, eur</dt><dd>Sebut "u" tapi bibir senyum</dd><dt>ae</dt><dd>Macam "a" dalam "cat" (Inggeris)</dd><dt>er, or</dt><dd>"e" dalam "emak" dan "o" yang panjang. Huruf r tak disebut</dd><dt lang="th" class="th">ๆ</dt><dd>Ulang perkataan sebelumnya</dd></dl><p class="note">Tak perlu hafal tulisan Thai lagi. Tengok selalu, lama-lama kamu akan cam. Untuk nada, dengar cikgu kamu juga.</p>`;
 function tiles(){const s=Z.q[Z.i];$('#ln').innerHTML=s.pick.map((b,i)=>`<button class="tile" data-a="un" data-v="${i}">${esc(s.bank[b])}</button>`).join('');
   $('#bk').innerHTML=s.bank.map((w,i)=>`<button class="tile" data-a="tl" data-v="${i}" ${s.pick.includes(i)?'disabled':''}>${esc(w)}</button>`).join('');const c=$('[data-a=check]');if(c)c.disabled=!s.pick.length}
 function result(ok){
@@ -1088,8 +1093,8 @@ function lupa(){const q=[];for(let a=0;a<LUPA.length;a+=3){const c=LUPA.slice(a,
 /* ================= STUDIO SUARA (untuk cikgu) ================= */
 const RQ={g:'',tp:'0',i:0,list:[],id(){return this.list[this.i]?.id}};
 let MR=null;
-function recList(tp){const cut=x=>x.r==='{N}'?{r:'...',g:'(nama)',p:''}:x;
-  if(tp==='w'){const seen={};return Object.values(STORIES).flatMap(v=>{let who='';return v.steps.flatMap(s=>{if(s.k==='w')who=CAST[s.who].name;if(s.k!=='l'||!s.th||seen[s.th])return[];seen[s.th]=1;return[{id:nid(s),t:parse(s.r),m:s.m,who}]})})}
+function recList(tp){const cut=x=>x.r==='{N}'?{r:'...',g:'(nama)',p:'',th:''}:x;
+  if(tp==='w'){const seen={};return Object.values(STORIES).flatMap(v=>{let who='';return v.steps.flatMap(s=>{if(s.k==='w')who=CAST[s.who].name;if(s.k!=='l'||!s.th||seen[s.th])return[];seen[s.th]=1;return[{id:nid(s),t:s.tk,m:s.m,who}]})})}
   return P.filter(p=>p.ch===+tp).map(p=>({id:cid(p,RQ.g),t:p.t.map(cut),m:p.m.replace('{N}','...'),nm:p.key==='cheur'}))}
 function studio(jump=true){
   RQ.g=RQ.g||S.g;RQ.list=recList(RQ.tp);if(jump){const n=RQ.list.findIndex(x=>!clip(x.id));RQ.i=n<0?0:n}
@@ -1158,7 +1163,7 @@ function drawStory(){const y=Y,s=y.line,hide=y.cho?.c.k==='q';
   const mood=y.bad?'shock':(s?.mood||'happy'),night=y.i>=7;
   $('#st').innerHTML=`<div class="bar"><button class="ico" data-a="home" aria-label="Keluar">${IC.x}</button><div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="${y.s.length}" aria-valuenow="${y.n}" aria-label="Kemajuan"><div style="width:${100*y.n/y.s.length}%"></div></div></div>
   <div class="scene" style="background:${y.st.sky}"><svg class="back" viewBox="0 100 420 390" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${BUILD[y.st.id]()}</svg><div class="bubbles" aria-live="polite">
-   ${s?`<div class="bub npc"><div class="t"><div><div class="who">${y.npc.name}</div>${y.rev?gloss(parse(s.r)):`<div class="rm">${esc(parse(s.r).map(x=>x.r+x.p).join(' '))}</div>`}</div>${audN(s)?`<button class="say" data-a="sayn" aria-label="Dengar ${y.npc.name}">${IC.say}</button>`:''}</div>${y.rev?`<div class="ms">${esc(s.m)}</div>`:hide||s.r==='...=...'?'':`<button class="link" data-a="rev">Tunjuk maksud</button>`}</div>`:''}
+   ${s?`<div class="bub npc"><div class="t"><div><div class="who">${y.npc.name}</div>${y.rev?gloss(s.tk):`${s.th?`<div class="thl" lang="th">${esc(s.th)}</div>`:''}<div class="rm">${esc(s.tk.map(x=>x.r+x.p).join(' '))}</div>`}</div>${audN(s)?`<button class="say" data-a="sayn" aria-label="Dengar ${y.npc.name}">${IC.say}</button>`:''}</div>${y.rev?`<div class="ms">${esc(s.m)}</div>`:hide||s.r==='...=...'?'':`<button class="link" data-a="rev">Tunjuk maksud</button>`}</div>`:''}
    ${y.nar?`<div class="nar">${y.nar}</div>`:''}
    ${y.mine?`<div class="bub me"><div class="who">${esc(S.name)}</div>${y.mine.p?gloss(y.mine.p.t,'',false):`<div class="rm">${esc(y.mine.m)}</div>`}</div>`:''}
    ${y.bad?`<div class="nar bad">${y.bad}</div>`:''}</div>
@@ -1352,6 +1357,7 @@ begin();loadClips();
 @font-face{font-family:K2D;font-weight:400;font-display:swap;src:url(data:font/woff2;base64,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) format('woff2')}
 @font-face{font-family:K2D;font-weight:600;font-display:swap;src:url(data:font/woff2;base64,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) format('woff2')}
 @font-face{font-family:K2D;font-weight:800;font-display:swap;src:url(data:font/woff2;base64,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) format('woff2')}
+@font-face{font-family:ThaiL;font-weight:600;font-display:swap;src:url(data:font/woff2;base64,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) format('woff2')}
 </style>
 </body>
 </html>
