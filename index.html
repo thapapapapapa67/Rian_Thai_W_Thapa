@@ -15,6 +15,13 @@
 const CARTA_URL = 'https://script.google.com/macros/s/AKfycbzVlWCeB270uzzbjYMMWQwDvsW60Ssz8X60F2Xf7IjKejVzI-FvPMVTozCGuHAKi72L/exec';
 
 /* =====================================================================
+   BORANG: Google Form untuk maklum balas murid.
+   url = pautan borang tanpa /viewform. entry = nombor setiap soalan.
+   Kosongkan url untuk guna butang WhatsApp.
+   ===================================================================== */
+const BORANG = {url:'', nama:'', rasa:'', susah:'', komen:'', kemajuan:''};
+
+/* =====================================================================
    FRASA THAI  (ubah / tambah di sini)
    ---------------------------------------------------------------------
    Setiap baris:  ["rumi=maksud ikut perkataan", "tulisan Thai", "Bahasa Melayu", "nota (pilihan)"]
@@ -26,7 +33,7 @@ const CARTA_URL = 'https://script.google.com/macros/s/AKfycbzVlWCeB270uzzbjYMMWQ
    A = pelajaran 1, B = pelajaran 2
    ===================================================================== */
 const PHRASES = {
-/* Yang cikgu dah ajar: keluar dalam kuiz pemanasan */
+/* Perkataan asas. A, B, E (nombor, warna, hari) diajar di Rerm Ton; semua keluar dalam kuiz asas */
 kelas: {
 A: [
 ["neung=satu", "หนึ่ง", "satu (1)"],
@@ -728,6 +735,11 @@ const stool=(x,c)=>R(x,452,34,8,c,3)+Pth(`M${x+5} 460l-4 30M${x+29} 460l4 30`,'n
 const lantern=(x,y,c)=>Pth(`M${x} ${y-14}v8`,'none',`stroke="${INK}" stroke-width="2"`)+`<ellipse cx="${x}" cy="${y+6}" rx="12" ry="13" fill="${c}"/>`;
 
 const BUILD={
+asas:()=>Pth('M70 490V262M350 490V262','none',`stroke="${INK}" stroke-width="16"`)+Pth('M70 490V262M350 490V262','none','stroke="#C9762B" stroke-width="9"')+Pth('M34 268l176-84 176 84z','#0E9A62',`stroke="${INK}" stroke-width="4"`)+Pth('M34 268q22 26 44 0q22 26 44 0q22 26 44 0q22 26 44 0q22 26 44 0q22 26 44 0q22 26 44 0q22 26 44 0','#FFC91F',`stroke="${INK}" stroke-width="4"`)
+  +sign(112,216,196,46,'Rerm Ton','#fff',INK,30)+R(104,310,140,100,'#14533A',5,'stroke="#C9762B" stroke-width="9"')+T(174,376,'1 2 3',42,'#fff')
+  +R(262,312,72,84,'#fff',5,`stroke="${INK}" stroke-width="4"`)+R(262,312,72,22,'#D92B4B',4,`stroke="${INK}" stroke-width="4"`)+[0,1,2,3,4,5].map(k=>R(271+k%3*20,344+Math.floor(k/3)*22,13,13,k===4?'#FFC91F':'#CFE0F5',2)).join('')
+  +[['#D92B4B',18,250],['#FFD21F',44,226],['#3FA9F5',8,214]].map(([c,x,y])=>Pth(`M${x} ${y+18}Q${x+20} ${y+60} 70 330`,'none',`stroke="${INK}" stroke-width="2"`)+`<ellipse cx="${x}" cy="${y}" rx="17" ry="20" fill="${c}" stroke="${INK}" stroke-width="3"/>`).join('')
+  +R(92,440,236,12,'#C9762B',3,`stroke="${INK}" stroke-width="3"`)+R(112,452,10,38,'#C9762B')+R(298,452,10,38,'#C9762B')+pot(332),
 kelas:()=>R(50,200,320,290,'#FFE9B8')+R(50,200,320,12,'#E0A92E')+Pth('M36 204l174-78 174 78z','#D92B4B',`stroke="${INK}" stroke-width="4"`)+Pth('M210 126V70','none',`stroke="${INK}" stroke-width="5"`)+Pth('M212 72h54v32h-54z','#2346C7',`stroke="${INK}" stroke-width="3"`)+Pth('M212 80h54M212 96h54','none','stroke="#fff" stroke-width="4"')
   +sign(96,232,228,50,'Rohng Rian','#2346C7','#fff',31)+win(70,306,76,70)+win(274,306,76,70)+R(166,322,88,168,'#0E9A62',4,`stroke="${INK}" stroke-width="4"`)+Pth('M210 322v168','none',`stroke="${INK}" stroke-width="4"`)+Ci(200,410,4,'#FFC91F')+Ci(220,410,4,'#FFC91F')+pot(76)+pot(312),
 hostel:()=>R(60,150,300,340,'#F7B7A3')+R(60,150,300,16,'#E88B72')+[0,1,2].map(i=>win(86+i*92,190,62,66)).join('')+Pth('M60 280h300','none','stroke="#E88B72" stroke-width="8"')
@@ -754,7 +766,8 @@ malam:()=>Pth('M20 200Q110 250 210 200T400 200','none',`stroke="#FFE08A" stroke-
   +[24,152,280].map((x,i)=>R(x+4,372,108,60,'#FFE08A')+R(x,430,116,60,['#8A2BA8','#2346C7','#C4552D'][i],3,`stroke="${INK}" stroke-width="3"`)+[0,1,2].map(j=>Ci(x+26+j*32,424,11,['#F08A24','#0E9A62','#F0408C'][(i+j)%3],`stroke="${INK}" stroke-width="2"`)).join('')).join('')+lantern(146,360,'#D92B4B')+lantern(274,360,'#D92B4B')
 };
 
-function streetSvg(stops,state){
+/* ids = nombor sebenar tempat, sebab turutan di jalan tak sama dengan turutan dalam STOPS */
+function streetSvg(stops,state,ids){
   const SW=440,X0=170,W=X0*2+SW*stops.length;
   let s=`<defs><linearGradient id="sky" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#FFC9A0"/><stop offset=".1" stop-color="#CDEBFF"/><stop offset=".32" stop-color="#7CCBFF"/><stop offset=".55" stop-color="#8FD0FF"/><stop offset=".66" stop-color="#FFCB7A"/><stop offset=".77" stop-color="#F2718F"/><stop offset=".88" stop-color="#48399A"/><stop offset="1" stop-color="#141C4F"/></linearGradient></defs>`;
   s+=R(0,0,W,600,'url(#sky)')+Ci(150,150,46,'#FFF1C9')+Ci(W-240,96,34,'#FFF6D6')+Ci(W-226,88,30,'#1E2560');
@@ -773,11 +786,11 @@ function streetSvg(stops,state){
   let marks='';
   stops.forEach((st,i)=>{
     const x=X0+i*SW, S=state[i];
-    s+=`<g class="stop" role="button" tabindex="0" data-a="stop" data-v="${i}" aria-label="${st.place}. ${st.topic}. ${S.label}" transform="translate(${x+10} 0)">${R(10,60,400,430,'transparent')}${BUILD[st.id]()}</g>`;
-    marks+=`<g transform="translate(${x+220} ${st.my})" class="mark ${S.cls}" data-a="stop" data-v="${i}" aria-hidden="true">${S.cls==='done'
+    s+=`<g class="stop" role="button" tabindex="0" data-a="stop" data-v="${ids[i]}" aria-label="${st.place}. ${st.topic}. ${S.label}" transform="translate(${x+10} 0)">${R(10,60,400,430,'transparent')}${BUILD[st.id]()}</g>`;
+    marks+=`<g transform="translate(${x+220} ${st.my})" class="mark ${S.cls}" data-a="stop" data-v="${ids[i]}" aria-hidden="true">${S.cls==='done'
         ?`<g transform="rotate(-10)">${Ci(0,0,34,'#fff')}${Ci(0,0,34,'none','stroke="#D92B4B" stroke-width="4"')}${Ci(0,0,27,'none','stroke="#D92B4B" stroke-width="2"')}${T(0,1,'SIAP',17,'#D92B4B')}${'<text y="16" text-anchor="middle" font-size="13" fill="#D92B4B">'+'★'.repeat(S.stars)+'</text>'}</g>`
         :S.cls==='lock'?`${Ci(0,0,24,'#fff',`stroke="${INK}" stroke-width="4"`)}${R(-10,-3,20,15,INK,3)}${Pth('M-6 -3v-5a6 6 0 0 1 12 0v5','none',`stroke="${INK}" stroke-width="3.5"`)}`
-        :`<g class="bob">${Pth('M-62 -26h124q8 0 8 8v30q0 8-8 8h-50l-12 15-12-15h-50q-8 0-8-8v-30q0-8 8-8z','#FFC91F',`stroke="${INK}" stroke-width="4"`)}<text y="5" text-anchor="middle" font-size="20" font-weight="800" fill="${INK}" font-family="K2D,sans-serif">${S.tag}</text></g>`}</g>`;
+        :`<g class="${S.cls==='free'?'':'bob'}">${Pth('M-62 -26h124q8 0 8 8v30q0 8-8 8h-50l-12 15-12-15h-50q-8 0-8-8v-30q0-8 8-8z',S.cls==='free'?'#fff':'#FFC91F',`stroke="${INK}" stroke-width="4"`)}<text y="5" text-anchor="middle" font-size="20" font-weight="800" fill="${INK}" font-family="K2D,sans-serif">${S.tag}</text></g>`}</g>`;
   });
   // tiang dan wayar
   const wires=[0,9,17,24,38,44];
@@ -785,12 +798,12 @@ function streetSvg(stops,state){
   s+='<g fill="none" stroke="#14235A" stroke-width="2.4" pointer-events="none">';
   for(let i=-1;i<=stops.length;i++){const a=X0+i*SW+2,b=a+SW;wires.forEach((w,k)=>s+=`<path d="M${a} ${148+w}Q${(a+b)/2} ${166+w*1.15+((i+2)*(k+1)*7)%18} ${b} ${148+w}"/>`)}
   s+='</g>'+marks+'<g id="me"></g>';
-  return {svg:`<svg id="street" viewBox="0 0 ${W} 600" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Jalan di Bangkok">${s}</svg>`,W,xs:stops.map((_,i)=>X0+i*SW+90)};
+  return {svg:`<svg id="street" viewBox="0 0 ${W} 600" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Jalan di Bangkok">${s}</svg>`,W,xs:Object.fromEntries(ids.map((id,i)=>[id,X0+i*SW+90]))};
 }
 
 /* ===== Enjin permainan ===== */
 const STOPS=[
-{id:'kelas',place:'Kelas cikgu',time:'6 pagi',topic:'Yang cikgu dah ajar',sky:'#FFD9B0',my:122},
+{id:'kelas',place:'Kelas Khru Sau',time:'6 pagi',topic:'Perkataan asas',sky:'#FFD9B0',my:122},
 {id:'hostel',place:'Baan Dee Hostel',time:'7 pagi',topic:'Salam dan berkenalan',sky:'#FFDDBE',my:122},
 {id:'kedai',place:'Kedai runcit',time:'8 pagi',topic:'Nombor dan harga',sky:'#CDEBFF',my:112},
 {id:'makan',place:'Gerai Paa Noi',time:'12 tengah hari',topic:'Makan dan order',sky:'#A9DDFF',my:130},
@@ -812,7 +825,11 @@ const SHOP=[
 {id:'grapao',t:'bag',r:'grapao',m:'beg',p:90,o:{bag:1}}];
 /* nama kumpulan untuk kelas, dan warna untuk ditunjuk */
 const GROUP={A:'Nombor',B:'Warna',C:'Barang dan rumah',D:'Muka',E:'Hari'};
-const PARTS=i=>Object.keys(PHRASES[STOPS[i].id]);
+/* Rerm Ton: tempat pilihan di antara kelas dan Baan Dee. Sentiasa buka, tak perlu disiapkan, tak dikira dalam kemajuan */
+const MAIN=[...STOPS],ASAS=STOPS.length;
+STOPS.push({id:'asas',free:true,place:'Rerm Ton',time:'6.30 pagi',topic:'Nombor, warna dan hari',sky:'#FFE9C4',my:112});
+const ORDER=[0,ASAS,...MAIN.keys()].filter((x,i,a)=>a.indexOf(x)===i);
+const PARTS=i=>Object.keys(PHRASES[STOPS[i].id]||{});
 const BLOB={'see daeng':'#D92B4B','see som':'#F58220','see leuang':'#FFD21F','see khiao':'#0E9A62','see faa':'#3FA9F5','see chomphoo':'#FF9CC4','see naam-taan':'#7A431A','see dam':'#111322','see khaao':'#fff'};
 const blob=p=>BLOB[p.key]?`<span class="blob" style="background:${BLOB[p.key]}"></span>`:'';
 const HAIR=[['short','Pendek'],['long','Panjang'],['tudung','Tudung'],['bun','Sanggul']];
@@ -911,14 +928,14 @@ const streakNow=()=>{const d=today(),y=new Date(Date.parse(d)-864e5).toISOString
 
 /* ---- kemajuan ---- */
 const D=(i,k)=>!!S.done[STOPS[i].id+k];
-const open=i=>S.all||i<2||D(i-1,'S')||D(i,'A')||D(i,'S');
-const stState=i=>{const id=STOPS[i].id;if(D(i,'S'))return{cls:'done',stars:S.star[id]||1,label:'Siap'};if(!open(i))return{cls:'lock',label:'Terkunci'};if(i===0)return{cls:'now',tag:'Kuiz asas',label:'Kuiz asas belum dibuat'};const n=['A','B'].filter(k=>D(i,k)).length;return{cls:'now',tag:n?`Siap ${n}/3`:'Mula sini',label:`${n} daripada 3 siap`}};
+const open=i=>S.all||i<2||STOPS[i].free||D(i-1,'S')||D(i,'A')||D(i,'S');
+const stState=i=>{const id=STOPS[i].id;if(STOPS[i].free)return{cls:'free',tag:'Asas',label:'Sentiasa buka, tak wajib'};if(D(i,'S'))return{cls:'done',stars:S.star[id]||1,label:'Siap'};if(!open(i))return{cls:'lock',label:'Terkunci'};if(i===0)return{cls:'now',tag:'Kuiz asas',label:'Kuiz asas belum dibuat'};const n=['A','B'].filter(k=>D(i,k)).length;return{cls:'now',tag:n?`Siap ${n}/3`:'Mula sini',label:`${n} daripada 3 siap`}};
 
 /* ================= MULA ================= */
 let draft=null;
 function start(){
   draft=draft||{g:'',hair:S.hair,name:S.name};
-  const st=streetSvg(STOPS,STOPS.map(()=>({cls:'lock',label:''})));
+  const st=streetSvg(ORDER.map(i=>STOPS[i]),ORDER.map(()=>({cls:'lock',label:''})),ORDER);
   show(`<div class="start"><div class="bg" aria-hidden="true" inert>${st.svg}</div><form class="card" data-f="start">
    <div><h1>Rian Thai <small>with Thapa</small></h1><p style="margin-top:10px">"Rian" maksudnya belajar. Jom belajar cakap Thai sambil jalan-jalan satu hari di Bangkok.</p></div>
    <div><label for="nm">Nama kamu</label><input type="text" id="nm" maxlength="14" autocomplete="off" required value="${esc(draft.name)}"></div>
@@ -934,7 +951,7 @@ let ST,walking=false;
 function home(){
   if(!S.name||!S.g)return start();
   rnd=Math.random;
-  ST=streetSvg(STOPS,STOPS.map((_,i)=>stState(i)));
+  ST=streetSvg(ORDER.map(i=>STOPS[i]),ORDER.map(stState),ORDER);
   show(`<div class="road"><div class="top"><h1>Rian Thai <small>with Thapa</small></h1><div class="stat"><span>${streakNow()} hari</span><span>${S.baht} baht</span></div></div>
    <button class="step l" data-a="step" data-v="-1" aria-label="Tempat sebelum">${IC.l}</button><button class="step r" data-a="step" data-v="1" aria-label="Tempat seterusnya">${IC.r}</button>
    <div class="scroll">${ST.svg}</div></div>
@@ -952,7 +969,7 @@ function walk(i,then){if(walking)return;const a=ST.xs[S.pos],b=ST.xs[i];S.pos=i;
   let raf;const f=t=>{const k=Math.min(1,(t-t0)/d);place(a+(b-a)*k,dir);if(k<1)raf=requestAnimationFrame(f);else{walking=false;g.classList.remove('walk');place(b,1);then&&then()}};raf=requestAnimationFrame(f);
   stopLoop=()=>{cancelAnimationFrame(raf);walking=false};
 }
-const step=d=>{const n=S.pos+d;if(n>=0&&n<STOPS.length)walk(n)};
+const step=d=>{const n=ORDER[ORDER.indexOf(S.pos)+d];if(n!==undefined)walk(n)};
 function sheet(i){
   const st=STOPS[i],ph=PHRASES[st.id],o=open(i);
   const row=(k,t,sub,ok)=>{const d=D(i,k);return`<button class="row ${!d&&ok?'now':''}" ${ok?'':'disabled'} data-a="${k==='S'?'story':'lesson'}" data-v="${i}${k}"><span><strong>${t}</strong><small>${sub}</small></span><em>${d?(k==='S'?'★'.repeat(S.star[st.id]||1):'Siap'):ok?'Main':'Terkunci'}</em></button>`};
@@ -960,7 +977,7 @@ function sheet(i){
   const d=document.createElement('dialog');d.setAttribute('aria-labelledby','sh');
   d.innerHTML=`<header><div><h2 id="sh">${st.place}</h2><p>Pukul ${st.time}. ${st.topic}.</p></div><button class="ico" data-a="shut" aria-label="Tutup">${IC.x}</button></header>
    ${o?'':`<p style="margin-bottom:12px"><strong>Tempat ni belum buka.</strong> Habiskan cerita di ${STOPS[i-1].place} dulu.</p>`}
-   <div class="rows">${i===0?kelasRows():''}${i===0?'':row('A','Pelajaran 1',ph.A.length+' frasa baru',o)+row('B','Pelajaran 2',ph.B.length+' frasa baru',o&&(b||D(i,'A')))+row('S','Cerita: '+STORIES[st.id].title,'Guna semua yang kamu belajar',o&&(b||D(i,'A')&&D(i,'B')))}</div>`;
+   <div class="rows">${st.free?asasRows():i===0?kelasRows():''}${st.free||i===0?'':row('A','Pelajaran 1',ph.A.length+' frasa baru',o)+row('B','Pelajaran 2',ph.B.length+' frasa baru',o&&(b||D(i,'A')))+row('S','Cerita: '+STORIES[st.id].title,'Guna semua yang kamu belajar',o&&(b||D(i,'A')&&D(i,'B')))}</div>`;
   $('dialog')?.remove();document.body.append(d);d.addEventListener('close',()=>d.remove());d.addEventListener('click',e=>{if(e.target===d)d.close()});d.showModal();
 }
 
@@ -976,8 +993,8 @@ function lesson(v){
   shuf(ps.filter(p=>!t.includes(p))).slice(0,3).forEach(p=>q.push(mc(p,'mt')));
   shuf(ps.filter(aud)).slice(0,3).forEach(p=>q.push(mc(p,'li')));
   quiz({q,hearts:5,pool:ps,title:'Pelajaran',again:()=>lesson(v),win:z=>{const was=D(i,part);S.done[STOPS[i].id+part]=1;S.guide=true;const g=(was?10:30)+z.hearts*2;S.baht+=g;mark();save();
-    const nx=i===0?['Ulang kumpulan lain','data-a="goto" data-v="0"']:part==='A'?['Teruskan ke Pelajaran 2',`data-a="lesson" data-v="${i}B"`]:['Main cerita',`data-a="story" data-v="${i}S"`];
-    finish('Pelajaran siap!',`${ps.length} frasa masuk buku kamu. +${g} baht.`,nx)}});
+    const nx=i===0?({A:['Teruskan ke Warna','data-a="lesson" data-v="0B"'],B:['Teruskan ke Hari','data-a="lesson" data-v="0E"'],E:[`Pergi ke ${STOPS[nextStop()].place}`,`data-a="goto" data-v="${nextStop()}"`]}[part]||['Balik ke kelas','data-a="goto" data-v="0"']):part==='A'?['Teruskan ke Pelajaran 2',`data-a="lesson" data-v="${i}B"`]:['Main cerita',`data-a="story" data-v="${i}S"`];
+    finish('Pelajaran siap!',`${ps.length} ${i===0?'perkataan':'frasa'} masuk buku kamu. +${g} baht.`,nx)}});
 }
 function review(){
   const k=known();if(k.length<4)return toast('Siapkan Pelajaran 1 dulu, baru ada frasa untuk diulang kaji.');
@@ -994,7 +1011,7 @@ function ask(){
   const s=z.q[z.i];z.lock=false;let c='',f='';
   const cont='<button class="btn wide" data-a="next">Teruskan</button>';
   if(s.k==='guide'){c=`<h2 style="font-size:28px">Cara baca</h2><p style="margin-top:8px">Dari atas: tulisan Thai, ejaan rumi, bunyi sebenar (biru), dan maksudnya. Ejaan biru ikut bunyi Melayu, jadi baca terus. Garis merah jambu tunjuk nada suara:</p><div style="margin:14px 0 4px">${gloss(get('khun cheur arai').t)}</div>${guide()}`;f=cont}
-  if(s.k==='intro'){c=`<p class="cue">${s.p.ch===0||S.w[s.p.key]?'Ingat balik':'Frasa baru'}</p><div class="head">${gloss(s.p.t,'lg')}${sayBtn(s.p.key)}</div><p class="mean">${blob(s.p)}${esc(mel(s.p))}</p>${s.p.note?`<p class="note">${s.p.note}</p>`:''}`;f=cont}
+  if(s.k==='intro'){c=`<p class="cue">${S.w[s.p.key]?'Ingat balik':s.p.ch===0?'Perkataan baru':'Frasa baru'}</p><div class="head">${gloss(s.p.t,'lg')}${sayBtn(s.p.key)}</div><p class="mean">${blob(s.p)}${esc(mel(s.p))}</p>${s.p.note?`<p class="note">${s.p.note}</p>`:''}`;f=cont}
   if(s.k==='mc'){const w=wrongs(s.p,3,z.pool);s.o=shuf([s.p,...w]);const L=s.d==='mt';
     c=`<p class="cue">${s.d==='li'?'Dengar. Apa maksudnya?':L?'Macam mana nak cakap ni dalam Thai?':'Apa maksudnya?'}</p><div class="head">${s.d==='li'?`<div><button class="btn alt" data-a="say" data-v="${esc(s.p.key)}" style="display:flex;gap:12px;align-items:center"><span style="width:28px;display:grid">${IC.say}</span>Dengar lagi</button></div>`:`<div class="big">${L?blob(s.p)+esc(mel(s.p)):`<span class="thl" lang="th">${esc(thai(s.p.th))}</span>${esc(rumi(s.p))}`}</div>${L?'':sayBtn(s.p.key)}`}</div>
     <div class="opts">${s.o.map((p,i)=>`<button class="opt" data-a="pick" data-v="${i}">${esc(L?rumi(p):mel(p))}</button>`).join('')}</div>`}
@@ -1008,7 +1025,7 @@ function ask(){
   onKey=qkey;
   if(z.timed){const t0=performance.now();let raf;const T=8000,f=t=>{z.left=Math.max(0,1-(t-t0)/T);const b=$('.timer');if(b)b.style.transform=`scaleX(${z.left})`;if(z.left<=0)result(false);else raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f);stopLoop=()=>cancelAnimationFrame(raf)}
 }
-const guide=()=>`<div class="tones">${[['M','Suara biasa, tak naik tak turun'],['L','Suara direndahkan'],['F','Mula tinggi, terus jatuh. Macam jawab "Hah!"'],['H','Suara tinggi dan ditahan di atas'],['R','Turun sikit kemudian naik. Macam tanya "Ya?"']].map(([n,t])=>`<div>${garis(n)}<p><strong>${NADA[n][0][0].toUpperCase()+NADA[n][0].slice(1)}</strong>${t}</p></div>`).join('')}</div><dl class="read"><dt>kh, th, ph</dt><dd>k, t, p yang ditiup angin. ph bukan f</dd><dt>ii, uu, aa</dt><dd>"i", "u" dan "a" yang panjang</dd><dt>eu</dt><dd>Sebut "u" tapi bibir senyum</dd><dt>é</dt><dd>Macam "a" dalam "cat" (Inggeris)</dd><dt>e</dt><dd>Macam "e" dalam "emak"</dd><dt lang="th" class="th">ๆ</dt><dd>Ulang perkataan sebelumnya</dd></dl><p class="note">Tak perlu hafal tulisan Thai lagi. Tengok selalu, lama-lama kamu akan cam. Untuk nada, dengar cikgu kamu juga.</p>`;
+const guide=()=>`<div class="tones">${[['M','Suara biasa, tak naik tak turun'],['L','Suara direndahkan'],['F','Mula tinggi, terus jatuh. Macam jawab "Hah!"'],['H','Suara tinggi dan ditahan di atas'],['R','Turun sikit kemudian naik. Macam tanya "Ya?"']].map(([n,t])=>`<div>${garis(n)}<p><strong>${NADA[n][0][0].toUpperCase()+NADA[n][0].slice(1)}</strong>${t}</p></div>`).join('')}</div><dl class="read"><dt>kh, th, ph</dt><dd>k, t, p yang ditiup angin. ph bukan f</dd><dt>ii, uu, aa</dt><dd>"i", "u" dan "a" yang panjang</dd><dt>eu</dt><dd>Sebut "u" tapi bibir senyum</dd><dt>é</dt><dd>Macam "a" dalam "cat" (Inggeris)</dd><dt>e</dt><dd>Macam "e" dalam "emak"</dd><dt lang="th" class="th">ๆ</dt><dd>Ulang perkataan sebelumnya</dd></dl><p class="note">Tak perlu hafal tulisan Thai lagi. Tengok selalu, lama-lama kamu akan cam. Untuk nada, dengar Khru Sau juga.</p>`;
 function tiles(){const s=Z.q[Z.i];$('#ln').innerHTML=s.pick.map((b,i)=>`<button class="tile" data-a="un" data-v="${i}">${esc(s.bank[b])}</button>`).join('');
   $('#bk').innerHTML=s.bank.map((w,i)=>`<button class="tile" data-a="tl" data-v="${i}" ${s.pick.includes(i)?'disabled':''}>${esc(w)}</button>`).join('');const c=$('[data-a=check]');if(c)c.disabled=!s.pick.length}
 function result(ok){
@@ -1036,25 +1053,30 @@ function qkey(e){if(e.key==='Enter'&&(document.activeElement===document.body||!a
   if(/^[1-4]$/.test(e.key))$$('.opt[data-a=pick]')[e.key-1]?.click()}
 
 /* ================= KUIZ DI SEKOLAH =================
-   Kuiz asas: perkataan yang cikgu dah ajar sebelum game.
+   Kuiz asas: nombor, warna, barang, muka dan hari.
    Kuiz ulangan: ikut pelajaran yang pemain ni dah siapkan. */
 const learned=i=>P.filter(p=>p.ch===i&&(D(i,p.part)||i===0&&D(0,'S')));
 const learnedStops=()=>STOPS.map((_,i)=>i).filter(i=>learned(i).length);
 const canUlang=()=>learnedStops().flatMap(learned).length>=5;
-const nextStop=()=>{const i=STOPS.findIndex((_,k)=>k>0&&!D(k,'S'));return i<0?S.pos:i};
+const nextStop=()=>{const i=STOPS.findIndex((s,k)=>k>0&&!s.free&&!D(k,'S'));return i<0?MAIN.length-1:i};
 const goBtn=(t='Sambung ke')=>[`${t} ${STOPS[nextStop()].place}`,`data-a="goto" data-v="${nextStop()}"`];
 function kelasRows(){
   const L=learnedStops().filter(i=>i>0&&learned(i).length>=5),row=(a,v,t,sub,em,now)=>`<button class="row ${now?'now':''}" data-a="${a}" data-v="${v}"><span><strong>${t}</strong><small>${sub}</small></span><em>${em}</em></button>`;
   return `${L.length?row('ulang','','Kuiz ulangan','Campuran semua yang kamu dah belajar','Main',true):''}
    ${row('kuiz','','Kuiz asas','Nombor, warna, barang, muka dan hari',D(0,'S')?'★'.repeat(S.star.kelas||1):'Main',!L.length&&!D(0,'S'))}
    ${L.map(i=>row('ulang',i,'Kuiz '+STOPS[i].place,STOPS[i].topic,'Main')).join('')}
-   <h3 class="rh">Ulang perkataan kelas</h3>${PARTS(0).map(k=>row('lesson','0'+k,GROUP[k],PHRASES.kelas[k].length+' perkataan',D(0,k)?'Siap':'Main')).join('')}`}
-/* pemain baru: cuba kuiz asas, atau terus ke episod pertama */
-function kuizIntro(){show(`<div class="ask"><div class="done">${personSvg(look(),'av')}<h2>Sawatdee, ${esc(S.name)}!</h2><p>Dah pernah belajar sikit dengan cikgu? Cuba kuiz asas: nombor, warna, barang, muka dan hari. 15 soalan, salah pun tak apa.</p><p>Kalau belum, terus je ke episod pertama.</p><div class="btns"><button class="btn" data-a="kuiz">Cuba kuiz asas</button><button class="btn alt" data-a="goto" data-v="1">Langkau ke ${STOPS[1].place}</button></div></div></div>`)}
+   <h3 class="rh">Perkataan lain</h3>${['C','D'].map(k=>row('lesson','0'+k,GROUP[k],PHRASES.kelas[k].length+' perkataan',D(0,k)?'Siap':'Main')).join('')}`}
+function asasRows(){
+  const row=(k,t,sub)=>`<button class="row" data-a="lesson" data-v="0${k}"><span><strong>${t}</strong><small>${sub}</small></span><em>${D(0,k)?'Ulang':'Main'}</em></button>`,n=nextStop();
+  return `<p><strong>Rerm ton</strong> maksudnya "mula". Pilih yang kamu perlu sahaja. Tak wajib, dan kamu boleh terus jalan bila-bila masa.</p>
+   ${row('A','Nombor','1 hingga 10, dan 20')}${row('B','Warna',PHRASES.kelas.B.length+' warna')}${row('E','Hari','Ahad hingga Sabtu')}
+   <button class="btn wide alt" style="margin-top:4px" data-a="goto" data-v="${n}">Terus ke ${STOPS[n].place}</button>`}
+/* pemain baru: belajar asas dulu, cuba kuiz asas, atau terus ke episod pertama */
+function kuizIntro(){show(`<div class="ask"><div class="done">${personSvg(look(),'av')}<h2>Sawatdee, ${esc(S.name)}!</h2><p>Baru nak mula? Belajar nombor, warna dan hari dulu.</p><p>Dah belajar dengan Khru Sau? Cuba kuiz asas, 15 soalan. Salah pun tak apa.</p><div class="btns"><button class="btn" data-a="goto" data-v="${ASAS}">Belajar asas dulu</button><button class="btn alt" data-a="kuiz">Cuba kuiz asas</button><button class="btn alt" data-a="goto" data-v="1">Langkau ke ${STOPS[1].place}</button></div></div></div>`)}
 /* pemain lama: sambung atau mula semula */
 function welcome(){
   const L=learnedStops(),n=STOPS.filter((_,i)=>D(i,'S')).length,last=L[L.length-1],q=canUlang();
-  show(`<div class="ask"><div class="done">${personSvg(look(),'av')}<h2>Selamat kembali, ${esc(S.name)}!</h2><p>${last>0?`Kamu dah belajar sampai <strong>${STOPS[last].place}</strong>. `:''}${n} daripada ${STOPS.length} tempat siap.</p>${q?`<p>Nak panaskan otak dulu? Kuiz ulangan ni pendek, dan soalannya dari apa yang kamu dah belajar sahaja.</p>`:''}
+  show(`<div class="ask"><div class="done">${personSvg(look(),'av')}<h2>Selamat kembali, ${esc(S.name)}!</h2><p>${last>0?`Kamu dah belajar sampai <strong>${STOPS[last].place}</strong>. `:''}${n} daripada ${MAIN.length} tempat siap.</p>${q?`<p>Nak panaskan otak dulu? Kuiz ulangan ni pendek, dan soalannya dari apa yang kamu dah belajar sahaja.</p>`:''}
    <div class="btns">${q?`<button class="btn" data-a="ulang" data-v="">Sambung dengan kuiz ulangan</button><button class="btn alt" data-a="sambung">Sambung tanpa kuiz</button>`:`<button class="btn" data-a="sambung">Sambung</button>`}<button class="link" data-a="semula">Mula semula dari awal</button></div></div></div>`)}
 function semula(){show(`<div class="ask"><div class="done">${personSvg({...look(),mood:'shock'},'av')}<h2>Mula semula?</h2><p>Semua pelajaran, cerita, bintang dan kekuatan perkataan akan jadi kosong.</p><p>Nama, baht, baju dan kedudukan dalam carta kamu kekal.</p><div class="btns"><button class="btn alt" data-a="semulaya">Ya, mula semula</button><button class="btn" data-a="sambung">Tak, sambung je</button></div></div></div>`)}
 function semulaYa(){Object.assign(S,{w:{},done:{},star:{},pos:0,guide:false});LUPA=[];save();kuizIntro()}
@@ -1093,7 +1115,7 @@ function kuizEnd(z,seen,groups,bonus,stars){
 function lupa(){const q=[];for(let a=0;a<LUPA.length;a+=3){const c=LUPA.slice(a,a+3);c.forEach(p=>q.push({k:'intro',p}));shuf(c).forEach((p,i)=>q.push(mc(p,i%2?'mt':'tm')))}
   quiz({q,hearts:Infinity,win:()=>{S.baht+=10;save();finish('Dah ingat balik!','+10 baht. Sekarang kamu sedia untuk sambung.',goBtn())}})}
 
-/* ================= STUDIO SUARA (untuk cikgu) ================= */
+/* ================= STUDIO SUARA (untuk Khru Sau) ================= */
 const RQ={g:'',tp:'0',i:0,list:[],id(){return this.list[this.i]?.id}};
 let MR=null;
 function recList(tp){const cut=x=>x.r==='{N}'?{r:'...',g:'(nama)',p:'',th:''}:x;
@@ -1101,10 +1123,10 @@ function recList(tp){const cut=x=>x.r==='{N}'?{r:'...',g:'(nama)',p:'',th:''}:x;
   return P.filter(p=>p.ch===+tp).map(p=>({id:cid(p,RQ.g),t:p.t.map(cut),m:p.m.replace('{N}','...'),nm:p.key==='cheur'}))}
 function studio(jump=true){
   RQ.g=RQ.g||S.g;RQ.list=recList(RQ.tp);if(jump){const n=RQ.list.findIndex(x=>!clip(x.id));RQ.i=n<0?0:n}
-  const x=RQ.list[RQ.i],all=[...STOPS.keys(),'w'].flatMap(t=>recList(String(t))),n=all.filter(x=>clip(x.id)).length,has=!!clip(x.id),g0=S.g;S.g=RQ.g;
+  const x=RQ.list[RQ.i],all=[...MAIN.keys(),'w'].flatMap(t=>recList(String(t))),n=all.filter(x=>clip(x.id)).length,has=!!clip(x.id),g0=S.g;S.g=RQ.g;
   const ls=RQ.list.filter(x=>clip(x.id)).length;
   show(`${bar('Studio suara')}<div class="page"><p>Siap <strong>${n}</strong> daripada ${all.length}. Tak perlu rakam semua: yang kosong akan guna suara peranti kalau ada.</p>
-   <div class="two"><div><label for="rt">Topik</label><select id="rt">${STOPS.map((s,i)=>`<option value="${i}" ${RQ.tp===String(i)?'selected':''}>${s.topic}</option>`).join('')}<option value="w" ${RQ.tp==='w'?'selected':''}>Ayat watak dalam cerita</option></select></div>
+   <div class="two"><div><label for="rt">Topik</label><select id="rt">${MAIN.map((s,i)=>`<option value="${i}" ${RQ.tp===String(i)?'selected':''}>${s.topic}</option>`).join('')}<option value="w" ${RQ.tp==='w'?'selected':''}>Ayat watak dalam cerita</option></select></div>
    <div><label id="rl">Murid kamu guna</label><div class="seg" role="group" aria-labelledby="rl"><button data-a="rg" data-v="m" aria-pressed="${RQ.g==='m'}">khrap</button><button data-a="rg" data-v="f" aria-pressed="${RQ.g==='f'}">kha</button></div></div></div>
    <div class="mic"><p class="cue">${x.who?x.who+' cakap':'Baca ayat ni'} (${RQ.i+1} daripada ${RQ.list.length}, ${ls} siap)</p>${gloss(x.t,'lg')}<p class="mean">${esc(x.m)}</p>${x.nm?'<p class="note">Berhenti sebelum nama. Rakaman ni dipakai untuk semua nama.</p>':''}
    <button class="btn rec" data-a="rec"><span class="dot"></span><span id="rs">${has?'Rakam semula':'Rakam'}</span></button>
@@ -1179,14 +1201,14 @@ function choose(i){const y=Y,o=y.cho.o[i];if(o.x)return;
   if(o.ok){beep('ok');y.mine=o;y.bad=null;y.cho=null;if(o.p){learn(o.p,true);sp(o.p)}else y.rev=true;drawStory()}
   else{beep('no');o.x=1;y.miss++;y.bad=o.t||'Bukan. Dengar atau baca sekali lagi.';if(y.cho.o.find(q=>q.ok).p)learn(y.cho.o.find(q=>q.ok).p,false);drawStory()}}
 function endStory(){const y=Y,id=y.st.id,was=D(y.i,'S'),n=y.miss===0?3:y.miss<=2?2:1,g=(was?15:50)+n*10;S.done[id+'S']=1;S.star[id]=Math.max(n,S.star[id]||0);S.baht+=g;mark();
-  const last=y.i===STOPS.length-1;S.pos=y.i;save();
-  finish(last?'Satu hari di Bangkok, tamat!':'Cerita siap!',`${n===3?'Tak ada satu pun salah.':`${y.miss} kali tersilap.`} +${g} baht.${last?' Cop semua tempat dah penuh. Sekarang cuba cakap dengan orang Thai betul.':was?'':` ${STOPS[y.i+1].place} dah buka.`}`,last?['Main cerita lagi',`data-a="story" data-v="${y.i}S"`]:['Pergi tempat seterusnya',`data-a="goto" data-v="${y.i+1}"`],n);$('.btns').insertAdjacentHTML('beforeend','<button class="link" data-a="balas">Beri maklum balas kepada cikgu</button>')}
+  const last=y.i===MAIN.length-1;S.pos=y.i;save();
+  finish(last?'Satu hari di Bangkok, tamat!':'Cerita siap!',`${n===3?'Tak ada satu pun salah.':`${y.miss} kali tersilap.`} +${g} baht.${last?' Cop semua tempat dah penuh. Sekarang cuba cakap dengan orang Thai betul.':was?'':` ${STOPS[y.i+1].place} dah buka.`}`,last?['Main cerita lagi',`data-a="story" data-v="${y.i}S"`]:['Pergi tempat seterusnya',`data-a="goto" data-v="${y.i+1}"`],n);$('.btns').insertAdjacentHTML('beforeend','<button class="link" data-a="balas">Beri maklum balas kepada Khru Sau</button>')}
 
 /* ================= SONGKRAN ================= */
 /* 'nama saya ___' terlalu senang diteka, jadi tak masuk permainan laju */
 const fair=p=>p.key!=='cheur';
 const pool=(max=24)=>{let k=known().filter(p=>p.m.length<=max&&fair(p));if(k.length<8)k=[...new Set([...k,...P.filter(p=>p.ch===0)])];return k};
-function songkranIntro(){show(`${bar('Songkran')}<div class="page"><div class="done"><div style="margin:14px 0">${personSvg({...look(),mood:'shock'},'av')}</div><p style="font-size:19px">Belon air jatuh dari langit. Tembak belon yang betul maksudnya sebelum ia pecah atas kepala kamu.</p><p>Makin lama makin laju. Tiga nyawa.${known().length<8?' Kamu belum banyak belajar, jadi kita guna perkataan yang cikgu dah ajar.':''}</p><p><strong>Rekod kamu: ${S.best}</strong></p><div class="btns"><button class="btn" data-a="skgo">Mula tembak</button></div></div></div>`)}
+function songkranIntro(){show(`${bar('Songkran')}<div class="page"><div class="done"><div style="margin:14px 0">${personSvg({...look(),mood:'shock'},'av')}</div><p style="font-size:19px">Belon air jatuh dari langit. Tembak belon yang betul maksudnya sebelum ia pecah atas kepala kamu.</p><p>Makin lama makin laju. Tiga nyawa.${known().length<8?' Kamu belum banyak belajar, jadi kita guna perkataan asas.':''}</p><p><strong>Rekod kamu: ${S.best}</strong></p><div class="btns"><button class="btn" data-a="skgo">Mula tembak</button></div></div></div>`)}
 function songkran(){
   const ps=pool();let lives=3,score=0,combo=0,hits=0,cur,bal=[],hold=0,raf,last=0,prev=null,over=false,timers=[];
   show(`<div class="bar"><button class="ico" data-a="home" aria-label="Keluar">${IC.x}</button><h2 id="sc">0</h2><span class="lives" id="lv"></span></div><div class="sk"><svg class="fx" aria-hidden="true"></svg></div><div class="skb">${personSvg(look(),'av')}<div><p>Cari maksud</p><div class="rm" id="pr" aria-live="polite"></div></div></div>`);
@@ -1211,8 +1233,8 @@ function songkran(){
 let CH=null;
 const b64=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const un64=s=>JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))));
-function readHash(){const m=location.hash.match(/^#lawan=([\w-]{4,400})$/);if(!m)return null;try{const [n,seed,c,sc]=un64(m[1]);if(typeof n!=='string'||!Number.isInteger(seed)||!Number.isInteger(c)||c<-1||c>=STOPS.length||!Number.isInteger(sc)||sc<0||sc>1500)return null;return{n:n.slice(0,14),seed,c,sc}}catch(e){return null}}
-const topicSel=id=>`<select id="${id}"><option value="-1">Semua yang kami dah belajar</option>${STOPS.map((s,i)=>`<option value="${i}">${s.topic}</option>`).join('')}</select>`;
+function readHash(){const m=location.hash.match(/^#lawan=([\w-]{4,400})$/);if(!m)return null;try{const [n,seed,c,sc]=un64(m[1]);if(typeof n!=='string'||!Number.isInteger(seed)||!Number.isInteger(c)||c<-1||c>=MAIN.length||!Number.isInteger(sc)||sc<0||sc>1500)return null;return{n:n.slice(0,14),seed,c,sc}}catch(e){return null}}
+const topicSel=id=>`<select id="${id}"><option value="-1">Semua yang kami dah belajar</option>${MAIN.map((s,i)=>`<option value="${i}">${s.topic}</option>`).join('')}</select>`;
 function lawan(){show(`${bar('Lawan kawan')}<div class="page"><div><label for="tp" style="margin-top:8px">Topik</label>${topicSel('tp').replace('Semua yang kami dah belajar','Semua topik')}
   <h3>Satu skrin, dua orang</h3><p>Siapa pilih maksud betul dulu dapat mata. Cukup 7 mata menang. Di telefon, letak di tengah meja dan duduk bertentangan.</p><div class="btns" style="margin-top:12px"><button class="btn" data-a="duel">Lawan sekarang</button></div>
   <h3>Hantar cabaran</h3><p>Jawab 10 soalan, kemudian hantar pautan. Kawan kamu dapat 10 soalan yang sama di telefon dia dan cuba kalahkan markah kamu.</p><div class="btns" style="margin-top:12px"><button class="btn alt" data-a="cabar">Buat cabaran</button></div></div></div>`)}
@@ -1245,7 +1267,7 @@ async function share(){try{if(navigator.share&&matchMedia('(pointer:coarse)').ma
 /* ================= BUKU ================= */
 function buku(f=''){
   const q=f.toLowerCase().trim();
-  const list=STOPS.map((st,i)=>{const r=P.filter(p=>p.ch===i&&(S.w[p.key]||open(i)||q)&&(!q||(rumi(p)+' '+mel(p)).toLowerCase().includes(q)));
+  const list=MAIN.map((st,i)=>{const r=P.filter(p=>p.ch===i&&(S.w[p.key]||open(i)||q)&&(!q||(rumi(p)+' '+mel(p)).toLowerCase().includes(q)));
     return r.length?`<h3>${st.topic}</h3>${r.map(p=>`<div class="fr">${sayBtn(p.key)}<div>${gloss(p.t)}<p class="bm">${blob(p)}${esc(mel(p))}</p></div><span class="str" role="img" aria-label="Kekuatan ${S.w[p.key]?.s||0} daripada 5">${[1,2,3,4,5].map(n=>`<i class="${(S.w[p.key]?.s||0)>=n?'f':''}"></i>`).join('')}</span></div>`).join('')}`:''}).join('');
   if($('#ls')){$('#ls').innerHTML=list||'<p style="padding:20px 0">Tak jumpa. Cuba perkataan Melayu atau ejaan Thai yang lain.</p>';return}
   show(`${bar('Buku frasa')}<div class="page"><div><button class="btn wide" data-a="review">Ulang kaji frasa lemah</button></div><details style="margin-top:18px"><summary style="font-weight:800;min-height:44px;cursor:pointer;padding:8px 0">Cara baca ejaan rumi</summary>${guide()}</details><div style="margin-top:10px"><label for="cr">Cari frasa</label><input type="text" id="cr" autocomplete="off" placeholder="contoh: tandas"></div><div id="ls">${list}</div></div>`);
@@ -1254,7 +1276,7 @@ function buku(f=''){
 /* ================= SAYA ================= */
 function saya(keep){const y=keep?$('.page')?.scrollTop:0;
   show(`${bar('Saya',`<strong>${S.baht} baht</strong>`)}<div class="page"><div class="mirror">${personSvg(look())}</div>
-  <div class="btns" style="margin-top:16px"><button class="btn wide" data-a="balas">Beri maklum balas kepada cikgu</button></div>
+  <div class="btns" style="margin-top:16px"><button class="btn wide" data-a="balas">Beri maklum balas kepada Khru Sau</button></div>
   <h3>Almari</h3><p style="margin-bottom:12px">Kumpul baht dari pelajaran dan cerita. Tekan untuk beli atau pakai.</p>
   <div class="shop">${SHOP.map(i=>{const own=S.own.includes(i.id),on=S.wear[i.t]===i.id;return`<button data-a="buy" data-v="${i.id}" aria-pressed="${on}"><b>${i.r}</b><small>${i.m}</small><em>${on?'Dipakai':own?'Pakai':i.p+' baht'}</em></button>`}).join('')}</div>
   <h3>Tetapan</h3>
@@ -1262,13 +1284,13 @@ function saya(keep){const y=keep?$('.page')?.scrollTop:0;
   <label id="s2" style="margin-top:16px">Hujung ayat</label><div class="seg" role="group" aria-labelledby="s2"><button data-a="sg" data-v="m" aria-pressed="${S.g==='m'}">khrap</button><button data-a="sg" data-v="f" aria-pressed="${S.g==='f'}">kha</button></div>
   <label id="s3" style="margin-top:16px">Bunyi permainan</label><div class="seg" role="group" aria-labelledby="s3"><button data-a="sfx" data-v="1" aria-pressed="${S.sfx}">Buka</button><button data-a="sfx" data-v="" aria-pressed="${!S.sfx}">Tutup</button></div>
   <label id="s4" style="margin-top:16px">Semua tempat</label><div class="seg" role="group" aria-labelledby="s4"><button data-a="all" data-v="" aria-pressed="${!S.all}">Ikut turutan</button><button data-a="all" data-v="1" aria-pressed="${S.all}">Buka semua</button></div>
-  <p class="note" style="margin-top:18px">${Object.keys(CLIP).length?`Game ni ada ${Object.keys(CLIP).length} rakaman suara cikgu. `:''}${voice?'Suara Thai peranti dipakai untuk ayat yang belum dirakam.':'Peranti ni tak ada suara Thai, jadi butang sebutan cuma keluar pada ayat yang cikgu dah rakam.'}</p>
-  <h3>Untuk cikgu</h3><p style="margin-bottom:12px">Rakam sebutan dengan suara sendiri, kemudian letak dalam game untuk murid kamu.</p><button class="btn wide alt" data-a="studio">Buka studio suara</button>
+  <p class="note" style="margin-top:18px">${Object.keys(CLIP).length?`Game ni ada ${Object.keys(CLIP).length} rakaman suara Khru Sau. `:''}${voice?'Suara Thai peranti dipakai untuk ayat yang belum dirakam.':'Peranti ni tak ada suara Thai, jadi butang sebutan cuma keluar pada ayat yang Khru Sau dah rakam.'}</p>
+  <h3>Untuk Khru Sau</h3><p style="margin-bottom:12px">Rakam sebutan dengan suara sendiri, kemudian letak dalam game untuk murid kamu.</p><button class="btn wide alt" data-a="studio">Buka studio suara</button>
   <div class="btns"><button class="btn alt" data-a="reset">Mula dari kosong</button></div></div>`);if(keep)$('.page').scrollTop=y}
 
 /* ================= CARTA =================
    Mata = semua baht yang pernah dikumpul, termasuk yang dah dibelanjakan di Almari.
-   Hanya pemain yang tekan Sertai akan dihantar ke Google Sheet cikgu. */
+   Hanya pemain yang tekan Sertai akan dihantar ke Google Sheet Khru Sau. */
 const LB={by:'m',rows:null,err:false};
 const mata=()=>S.baht+SHOP.filter(i=>S.own.includes(i.id)).reduce((a,i)=>a+i.p,0);
 const rupaKod=()=>[S.hair,...Object.values(S.wear)].join(',');
@@ -1299,26 +1321,37 @@ function lbDraw(){const b=$('#lb');if(!b)return;
   const k=LB.by,o=k==='m'?'s':'m',l=LB.rows.filter(x=>x[k]>0||x.me).sort((a,c)=>c[k]-a[k]||c[o]-a[o]);
   if(!l.length){b.innerHTML='<p style="padding:22px 0">Belum ada sesiapa. Jadi yang pertama!</p>';return}
   let rank=0;l.forEach((x,i)=>{if(!i||x[k]!==l[i-1][k])rank=i+1;x.k=rank});
-  const top=l.slice(0,30),me=l.find(x=>x.me),row=x=>`<li class="lr ${x.me?'me':''} ${x.k<=3&&x[k]>0?'p'+x.k:''}"><span class="rk">${x.k}</span>${personSvg(rupaDari(x.r)).replace('0 0 100 172','8 0 84 76')}<span class="nm"><b>${esc(x.n)}${x.me?' (kamu)':''}</b><small>${x.t} daripada ${STOPS.length} tempat</small></span><strong>${x[k].toLocaleString('ms-MY')}</strong></li>`;
+  const top=l.slice(0,30),me=l.find(x=>x.me),row=x=>`<li class="lr ${x.me?'me':''} ${x.k<=3&&x[k]>0?'p'+x.k:''}"><span class="rk">${x.k}</span>${personSvg(rupaDari(x.r)).replace('0 0 100 172','8 0 84 76')}<span class="nm"><b>${esc(x.n)}${x.me?' (kamu)':''}</b><small>${x.t} daripada ${MAIN.length} tempat</small></span><strong>${x[k].toLocaleString('ms-MY')}</strong></li>`;
   b.innerHTML=`${LB.err?'<p class="note">Tak dapat sambung. Ini carta terakhir yang diterima.</p>':''}<ol class="lb">${top.map(row).join('')}${me&&!top.includes(me)?row(me):''}</ol>`}
 async function lbjoin(v,b){const n=$('#ln').value.trim();if(!n)return $('#ln').focus();b.disabled=true;b.textContent='Menghantar...';
   const id=Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(16).padStart(2,'0')).join('');S.lb={id,n};
   try{LB.rows=await lbCall(lbBody());LB.err=false;save();beep('win');lbHead();lbDraw()}
-  catch(e){S.lb=null;b.disabled=false;b.textContent='Sertai carta';toast(e.message==='penuh'?'Carta dah penuh. Beritahu cikgu kamu.':'Tak dapat sambung. Cuba lagi sebentar.')}}
+  catch(e){S.lb=null;b.disabled=false;b.textContent='Sertai carta';toast(e.message==='penuh'?'Carta dah penuh. Beritahu Khru Sau.':'Tak dapat sambung. Cuba lagi sebentar.')}}
 
 /* ================= MAKLUM BALAS =================
-   Tiada pelayan: mesej disusun di sini, murid sendiri yang hantar melalui WhatsApp atau salin */
+   Jawapan dihantar terus ke Google Form (BORANG dalam data). Google tak benarkan halaman lain baca jawapannya,
+   jadi kita cuma tahu mesej sampai ke Google, bukan isi balasannya. Salin mesej kekal sebagai sandaran. */
 const FB={rasa:'',susah:'',teks:'',maju:true};
 const fbText=()=>{const weak=known().filter(p=>S.w[p.key].s<=1).sort((a,b)=>S.w[a.key].s-S.w[b.key].s).slice(0,10),n=STOPS.filter((_,i)=>D(i,'S')).length;
   return['Maklum balas: Rian Thai with Thapa','Dari: '+S.name,FB.rasa&&'Rasa: '+FB.rasa,FB.susah&&'Paling susah: '+FB.susah,FB.teks.trim()&&'Komen: '+FB.teks.trim(),
-   FB.maju&&`Kemajuan: ${n} daripada ${STOPS.length} tempat siap, ${known().length} daripada ${P.length} frasa dah jumpa`,FB.maju&&weak.length&&'Perlu ulang: '+weak.map(p=>`${rumi(p)} (${mel(p)})`).join(', ')].filter(Boolean).join('\n')};
+   FB.maju&&`Kemajuan: ${n} daripada ${MAIN.length} tempat siap, ${known().length} daripada ${P.length} frasa dah jumpa`,FB.maju&&weak.length&&'Perlu ulang: '+weak.map(p=>`${rumi(p)} (${mel(p)})`).join(', ')].filter(Boolean).join('\n')};
+const fbMaju=()=>{const l=fbText().split('\n');return FB.maju?l.filter(x=>/^(Kemajuan|Perlu ulang): /.test(x)).join('\n'):''};
+async function fbSend(b){
+  if(!FB.rasa&&!FB.susah&&!FB.teks.trim())return toast('Pilih atau tulis sesuatu dulu.');
+  b.disabled=true;b.textContent='Menghantar...';
+  const d=new URLSearchParams();[['nama',S.name],['rasa',FB.rasa],['susah',FB.susah],['komen',FB.teks.trim()],['kemajuan',fbMaju()]].forEach(([k,v])=>v&&d.append(BORANG[k],v));
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);
+  try{await fetch(BORANG.url+'/formResponse',{method:'POST',mode:'no-cors',body:d,signal:c.signal});FB.rasa=FB.susah=FB.teks='';finish('Khop khun!','Maklum balas kamu dah dihantar kepada Khru Sau.',null)}
+  catch(e){b.disabled=false;b.textContent='Hantar kepada Khru Sau';toast('Tak dapat hantar. Semak internet kamu, atau salin mesej.')}
+  finally{clearTimeout(t)}
+}
 function balas(){
-  show(`${bar('Beritahu cikgu')}<div class="page"><div><label id="f1" style="margin-top:8px">Macam mana game ni?</label><div class="seg" role="group" aria-labelledby="f1">${['Seronok','Okey je','Susah'].map(x=>`<button data-a="fr" data-v="${x}" aria-pressed="${FB.rasa===x}">${x}</button>`).join('')}</div></div>
-   <div style="margin-top:18px"><label for="fs">Bahagian mana paling susah?</label><select id="fs"><option value="">Pilih kalau ada</option>${[...STOPS.map(s=>s.topic),'Nada dan sebutan','Permainan Songkran'].map(t=>`<option ${FB.susah===t?'selected':''}>${t}</option>`).join('')}</select></div>
-   <div style="margin-top:18px"><label for="ft">Apa kamu nak beritahu cikgu?</label><textarea id="ft" maxlength="600" rows="4" placeholder="contoh: nak belajar lebih banyak pasal makanan">${esc(FB.teks)}</textarea></div>
+  show(`${bar('Beritahu Khru Sau')}<div class="page"><div><label id="f1" style="margin-top:8px">Macam mana game ni?</label><div class="seg" role="group" aria-labelledby="f1">${['Seronok','Okey je','Susah'].map(x=>`<button data-a="fr" data-v="${x}" aria-pressed="${FB.rasa===x}">${x}</button>`).join('')}</div></div>
+   <div style="margin-top:18px"><label for="fs">Bahagian mana paling susah?</label><select id="fs"><option value="">Pilih kalau ada</option>${[...MAIN.map(s=>s.topic),'Nada dan sebutan','Permainan Songkran'].map(t=>`<option ${FB.susah===t?'selected':''}>${t}</option>`).join('')}</select></div>
+   <div style="margin-top:18px"><label for="ft">Apa kamu nak beritahu Khru Sau?</label><textarea id="ft" maxlength="600" rows="4" placeholder="contoh: nak belajar lebih banyak pasal makanan">${esc(FB.teks)}</textarea></div>
    <label class="chk"><input type="checkbox" id="fm" ${FB.maju?'checked':''}> Sertakan kemajuan dan perkataan yang saya lemah</label>
    <h3>Mesej kamu</h3><p class="pre" id="fp"></p>
-   <div class="btns"><button class="btn" data-a="fwa">Hantar di WhatsApp</button><button class="btn alt" data-a="fcp">Salin mesej</button></div><p style="margin-top:12px">Pilih cikgu kamu dalam WhatsApp, kemudian tekan hantar.</p></div>`);
+   <div class="btns">${BORANG.url?'<button class="btn" data-a="fgo">Hantar kepada Khru Sau</button>':'<button class="btn" data-a="fwa">Hantar di WhatsApp</button>'}<button class="btn alt" data-a="fcp">Salin mesej</button></div>${BORANG.url?'':'<p style="margin-top:12px">Pilih Khru Sau dalam WhatsApp, kemudian tekan hantar.</p>'}</div>`);
   const up=()=>$('#fp').textContent=fbText();up();
   $('#fs').addEventListener('change',e=>{FB.susah=e.target.value;up()});$('#ft').addEventListener('input',e=>{FB.teks=e.target.value;up()});$('#fm').addEventListener('change',e=>{FB.maju=e.target.checked;up()});
 }
@@ -1332,7 +1365,8 @@ const ACT={
  carta,lbt:v=>{LB.by=v;press('lbt',v);lbDraw()},lbjoin,lbout:(v,b)=>{if(b.dataset.s){lbLeave();toast('Nama kamu dah dibuang dari carta.');carta()}else{b.dataset.s=1;b.textContent='Buang nama saya? Tekan sekali lagi'}},
  balas,fr:v=>{FB.rasa=FB.rasa===v?'':v;press('fr',FB.rasa);$('#fp').textContent=fbText()},
  fwa:()=>{const u='https://wa.me/?text='+encodeURIComponent(fbText());window.open(u,'_blank','noopener')},
- fcp:async()=>{try{await navigator.clipboard.writeText(fbText());toast('Mesej disalin. Tampal dalam chat cikgu.')}catch(e){const r=document.createRange();r.selectNodeContents($('#fp'));const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Mesej dah dipilih. Salin secara manual.')}},
+ fgo:(v,b)=>fbSend(b),
+ fcp:async()=>{try{await navigator.clipboard.writeText(fbText());toast('Mesej disalin. Tampal dalam chat Khru Sau.')}catch(e){const r=document.createRange();r.selectNodeContents($('#fp'));const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Mesej dah dipilih. Salin secara manual.')}},
  kuiz:()=>{$('dialog')?.close();kuiz()},ulang,sambung:()=>{if(S.pos===0&&nextStop()>0&&learnedStops().some(i=>i>0))S.pos=nextStop();home()},semula,semulaya:semulaYa,lupa,studio:()=>studio(),rec,rgo:v=>recGo(+v),rplay:()=>{const b=clip(RQ.id());if(b)playClip(b)},rdel:recDel,rexp:recExport,rg:v=>{RQ.g=v;studio()},
  lesson,story,review,again:()=>Z.again(),next,
  pick:v=>{const s=Z.q[Z.i];if(Z.lock)return;s.c=+v;result(s.o[+v]===s.p)},
