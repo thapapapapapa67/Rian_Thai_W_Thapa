@@ -602,14 +602,8 @@ label{font-weight:600;display:block;margin-bottom:6px}
 .tones{display:grid;gap:7px;margin-top:12px}.tones>div{display:flex;gap:14px;align-items:center}.tones svg{width:44px;height:28px;flex:none;color:#C4166A}.tones strong{margin-right:8px}
 .score{display:grid;gap:9px;margin:18px 0 4px;text-align:left}.score>div{display:grid;grid-template-columns:8.6em 1fr 2.6em;gap:10px;align-items:center;font-weight:600}
 .meter{height:14px;border:3px solid var(--ink);border-radius:9px;background:#fff;overflow:hidden}.meter i{display:block;height:100%;background:var(--green)}
-.two{display:grid;gap:14px;margin:16px auto}@media(min-width:560px){.two{grid-template-columns:1fr 1fr}}
 .mic{background:var(--enamel);border:3px solid var(--ink);border-radius:18px;padding:18px 16px;text-align:center}
 .mic .cue{font-weight:600;color:var(--mute);margin-bottom:12px}.mic .gl{justify-content:center}.mic .note{text-align:left}
-.rec{display:inline-flex;align-items:center;gap:12px;margin:20px auto 12px;min-width:210px;justify-content:center;min-height:64px}
-.dot{width:20px;height:20px;border-radius:50%;background:var(--red)}
-.rec.on{background:var(--red);color:#fff}.rec.on .dot{background:#fff;border-radius:4px}
-.rb{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}.rb .btn{padding:8px 4px;font-size:16px}
-.how{padding-left:1.3em;display:grid;gap:4px}
 .bm{font-weight:600;color:var(--green);margin-top:4px}
 h1 small{display:block;font-size:.56em;line-height:1.2;color:#B5125F}
 textarea{width:100%;border:3px solid var(--cobalt);border-radius:12px;background:#fff;color:inherit;padding:10px 14px;font:inherit;font-size:18px;resize:vertical}
@@ -879,9 +873,11 @@ const learn=(p,ok)=>{const w=S.w[p.key]||{s:0,t:0};w.s=Math.max(0,Math.min(5,w.s
 
 /* ---- suara ---- */
 let voice=null;
-const findVoice=()=>{try{voice=speechSynthesis.getVoices().find(v=>/^th([-_]|$)/i.test(v.lang))||null}catch(e){}};
+const findVoice=()=>{try{const l=speechSynthesis.getVoices();voice=l.find(v=>/^th([-_]|$)/i.test(v.lang))||null;
+  /* sesetengah telefon Android tak senaraikan suara langsung, tapi masih boleh cakap Thai */
+  if(!voice&&!l.length&&/Android/i.test(navigator.userAgent))voice={lang:'th-TH',auto:true}}catch(e){}};
 if('speechSynthesis' in window){findVoice();speechSynthesis.onvoiceschanged=findVoice}
-function tts(t,f){if(!voice||!t)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=voice;u.lang=voice.lang;u.rate=.82;if(f==='m')u.pitch=.75;speechSynthesis.speak(u)}catch(e){}}
+function tts(t,f){if(!voice||!t)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);if(!voice.auto)u.voice=voice;u.lang=voice.lang;u.rate=.82;if(f==='m')u.pitch=.75;speechSynthesis.speak(u)}catch(e){}}
 /* SUARA: rakaman sendiri dulu, kemudian suara Thai peranti */
 const gen=p=>p.t.some(x=>/^\{[PI]\}$/.test(x.r));
 const cid=(p,g=S.g)=>p.key+(gen(p)?'|'+g:'');
@@ -1115,61 +1111,6 @@ function kuizEnd(z,seen,groups,bonus,stars){
 function lupa(){const q=[];for(let a=0;a<LUPA.length;a+=3){const c=LUPA.slice(a,a+3);c.forEach(p=>q.push({k:'intro',p}));shuf(c).forEach((p,i)=>q.push(mc(p,i%2?'mt':'tm')))}
   quiz({q,hearts:Infinity,win:()=>{S.baht+=10;save();finish('Dah ingat balik!','+10 baht. Sekarang kamu sedia untuk sambung.',goBtn())}})}
 
-/* ================= STUDIO SUARA (untuk Khru Sau) ================= */
-const RQ={g:'',tp:'0',i:0,list:[],id(){return this.list[this.i]?.id}};
-let MR=null;
-function recList(tp){const cut=x=>x.r==='{N}'?{r:'...',g:'(nama)',p:'',th:''}:x;
-  if(tp==='w'){const seen={};return Object.values(STORIES).flatMap(v=>{let who='';return v.steps.flatMap(s=>{if(s.k==='w')who=CAST[s.who].name;if(s.k!=='l'||!s.th||seen[s.th])return[];seen[s.th]=1;return[{id:nid(s),t:s.tk,m:s.m,who}]})})}
-  return P.filter(p=>p.ch===+tp).map(p=>({id:cid(p,RQ.g),t:p.t.map(cut),m:p.m.replace('{N}','...'),nm:p.key==='cheur'}))}
-function studio(jump=true){
-  RQ.g=RQ.g||S.g;RQ.list=recList(RQ.tp);if(jump){const n=RQ.list.findIndex(x=>!clip(x.id));RQ.i=n<0?0:n}
-  const x=RQ.list[RQ.i],all=[...MAIN.keys(),'w'].flatMap(t=>recList(String(t))),n=all.filter(x=>clip(x.id)).length,has=!!clip(x.id),g0=S.g;S.g=RQ.g;
-  const ls=RQ.list.filter(x=>clip(x.id)).length;
-  show(`${bar('Studio suara')}<div class="page"><p>Siap <strong>${n}</strong> daripada ${all.length}. Tak perlu rakam semua: yang kosong akan guna suara peranti kalau ada.</p>
-   <div class="two"><div><label for="rt">Topik</label><select id="rt">${MAIN.map((s,i)=>`<option value="${i}" ${RQ.tp===String(i)?'selected':''}>${s.topic}</option>`).join('')}<option value="w" ${RQ.tp==='w'?'selected':''}>Ayat watak dalam cerita</option></select></div>
-   <div><label id="rl">Murid kamu guna</label><div class="seg" role="group" aria-labelledby="rl"><button data-a="rg" data-v="m" aria-pressed="${RQ.g==='m'}">khrap</button><button data-a="rg" data-v="f" aria-pressed="${RQ.g==='f'}">kha</button></div></div></div>
-   <div class="mic"><p class="cue">${x.who?x.who+' cakap':'Baca ayat ni'} (${RQ.i+1} daripada ${RQ.list.length}, ${ls} siap)</p>${gloss(x.t,'lg')}<p class="mean">${esc(x.m)}</p>${x.nm?'<p class="note">Berhenti sebelum nama. Rakaman ni dipakai untuk semua nama.</p>':''}
-   <button class="btn rec" data-a="rec"><span class="dot"></span><span id="rs">${has?'Rakam semula':'Rakam'}</span></button>
-   <p id="rm" role="status">${has?'Sudah dirakam.':'Tekan, baca, kemudian tekan sekali lagi untuk berhenti.'}</p>
-   <div class="rb"><button class="btn alt" data-a="rgo" data-v="-1" ${RQ.i?'':'disabled'}>Sebelum</button><button class="btn alt" data-a="rplay" ${has?'':'disabled'}>Dengar</button><button class="btn alt" data-a="rgo" data-v="1" ${RQ.i<RQ.list.length-1?'':'disabled'}>Seterusnya</button></div>
-   ${MINE[x.id]?'<button class="link" data-a="rdel">Padam rakaman ni</button>':''}</div>
-   <h3>Masukkan dalam game</h3><ol class="how"><li>Muat turun fail <strong>suara.json</strong>.</li><li>Naikkan ke repo GitHub yang sama, sebelah <strong>index.html</strong>.</li><li>Tunggu seminit, kemudian murid kamu akan dengar suara kamu.</li></ol>
-   <div class="btns" style="margin-top:12px"><button class="btn" data-a="rexp" ${n?'':'disabled'}>Muat turun suara.json</button></div><p style="margin-top:10px">Rakaman disimpan dalam pelayar ni sahaja sehingga kamu naikkan fail tu.</p></div>`);
-  S.g=g0;
-  $('#rt').addEventListener('change',e=>{RQ.tp=e.target.value;studio()});
-  onKey=e=>{if(e.key==='ArrowRight')recGo(1);if(e.key==='ArrowLeft')recGo(-1);if(e.key===' '&&document.activeElement===document.body){e.preventDefault();rec()}};
-  stopLoop=()=>{if(MR){MR.dead=true;MR.end()}};
-}
-function recGo(d){const n=RQ.i+d;if(n<0||n>=RQ.list.length)return;const y=$('.page').scrollTop;RQ.i=n;studio(false);$('.page').scrollTop=y}
-async function recDel(){const id=RQ.id();delete MINE[id];try{await dbPut(id,null)}catch(e){}studio(false)}
-async function rec(){
-  if(MR)return MR.end();
-  const msg=t=>{const m=$('#rm');if(m)m.textContent=t},id=RQ.id();hush();
-  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return msg('Mikrofon tak boleh dipakai di sini. Buka game melalui pautan GitHub (https) dan cuba lagi.');
-  const m=MR={end(){}};let st;
-  try{ctx();st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:true,autoGainControl:true}})}
-  catch(e){MR=null;return msg(e.name==='NotFoundError'?'Tak jumpa mikrofon pada peranti ni.':'Mikrofon disekat. Benarkan mikrofon untuk laman ni, atau buka game melalui pautan GitHub.')}
-  if(m.dead){MR=null;st.getTracks().forEach(t=>t.stop());return}
-  const r=new MediaRecorder(st),ch=[];r.ondataavailable=e=>e.data.size&&ch.push(e.data);
-  const tm=setTimeout(()=>m.end(),8000);let ended=false;
-  m.end=()=>{if(ended)return;ended=true;clearTimeout(tm);setTimeout(()=>r.state!=='inactive'&&r.stop(),m.dead?0:180)};
-  r.onstop=async()=>{st.getTracks().forEach(t=>t.stop());MR=null;if(m.dead)return;$('.rec')?.classList.remove('on');
-    try{const b=await clean(new Blob(ch,{type:r.mimeType}));if(!b){const s=$('#rs');if(s)s.textContent='Rakam';return msg('Tak dengar apa-apa. Dekatkan mulut ke mikrofon dan cuba lagi.')}
-      const p=pack(b);MINE[id]=p;try{await dbPut(id,p)}catch(e){toast('Tak dapat simpan dalam pelayar ni. Muat turun suara.json sebelum tutup.')}
-      if($('.rec')){const y=$('.page').scrollTop;studio(false);$('.page').scrollTop=y;playClip(p)}}
-    catch(e){msg('Rakaman tu tak jadi. Cuba lagi.')}};
-  r.start();$('.rec').classList.add('on');$('#rs').textContent='Berhenti';msg('Merakam. Baca sekarang.');
-}
-/* 16 kHz mono, buang senyap di hujung, samakan kekuatan suara */
-async function clean(blob){
-  const a=await ctx().decodeAudioData(await blob.arrayBuffer()),o=new OfflineAudioContext(1,Math.max(1,Math.ceil(a.duration*16000)),16000),s=o.createBufferSource();s.buffer=a;s.connect(o.destination);s.start();
-  const f=(await o.startRendering()).getChannelData(0),w=320,e=[];for(let i=0;i+w<=f.length;i+=w){let x=0;for(let j=0;j<w;j++)x+=f[i+j]**2;e.push(Math.sqrt(x/w))}
-  const top=Math.max(0,...e);if(top<.004)return null;const th=Math.max(top*.07,.002);let i0=e.findIndex(x=>x>th),i1=e.length-1;while(i1>i0&&e[i1]<=th)i1--;
-  const c=f.slice(Math.max(0,(i0-4)*w),Math.min(f.length,(i1+8)*w));let pk=0;for(const x of c)pk=Math.max(pk,Math.abs(x));const g=Math.min(12,.85/pk);
-  for(let k=0;k<c.length;k++)c[k]*=g*Math.min(1,k/160,(c.length-k)/320);return c;
-}
-function recExport(){const u=URL.createObjectURL(new Blob([JSON.stringify({v:1,clips:{...CLIP,...MINE}})],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='suara.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000);toast('suara.json dimuat turun.')}
-
 /* ================= CERITA ================= */
 let Y=null;
 function story(v){const i=+v[0],st=STOPS[i];Y={i,st,s:STORIES[st.id].steps,n:-1,miss:0,npc:null,nar:null,line:null,mine:null};show('<div id="st" style="display:contents"></div>');adv()}
@@ -1284,8 +1225,7 @@ function saya(keep){const y=keep?$('.page')?.scrollTop:0;
   <label id="s2" style="margin-top:16px">Hujung ayat</label><div class="seg" role="group" aria-labelledby="s2"><button data-a="sg" data-v="m" aria-pressed="${S.g==='m'}">khrap</button><button data-a="sg" data-v="f" aria-pressed="${S.g==='f'}">kha</button></div>
   <label id="s3" style="margin-top:16px">Bunyi permainan</label><div class="seg" role="group" aria-labelledby="s3"><button data-a="sfx" data-v="1" aria-pressed="${S.sfx}">Buka</button><button data-a="sfx" data-v="" aria-pressed="${!S.sfx}">Tutup</button></div>
   <label id="s4" style="margin-top:16px">Semua tempat</label><div class="seg" role="group" aria-labelledby="s4"><button data-a="all" data-v="" aria-pressed="${!S.all}">Ikut turutan</button><button data-a="all" data-v="1" aria-pressed="${S.all}">Buka semua</button></div>
-  <p class="note" style="margin-top:18px">${Object.keys(CLIP).length?`Game ni ada ${Object.keys(CLIP).length} rakaman suara Khru Sau. `:''}${voice?'Suara Thai peranti dipakai untuk ayat yang belum dirakam.':'Peranti ni tak ada suara Thai, jadi butang sebutan cuma keluar pada ayat yang Khru Sau dah rakam.'}</p>
-  <h3>Untuk Khru Sau</h3><p style="margin-bottom:12px">Rakam sebutan dengan suara sendiri, kemudian letak dalam game untuk murid kamu.</p><button class="btn wide alt" data-a="studio">Buka studio suara</button>
+  <p class="note" style="margin-top:18px">${voice?'Sebutan guna suara Thai yang ada pada peranti kamu. Tekan ikon pembesar suara untuk dengar.':'Peranti atau pelayar ni tak ada suara Thai, jadi butang dengar tak keluar. Cuba buka game di telefon, atau guna Microsoft Edge di laptop.'}</p>
   <div class="btns"><button class="btn alt" data-a="reset">Mula dari kosong</button></div></div>`);if(keep)$('.page').scrollTop=y}
 
 /* ================= CARTA =================
@@ -1329,21 +1269,19 @@ async function lbjoin(v,b){const n=$('#ln').value.trim();if(!n)return $('#ln').f
   catch(e){S.lb=null;b.disabled=false;b.textContent='Sertai carta';toast(e.message==='penuh'?'Carta dah penuh. Beritahu Khru Sau.':'Tak dapat sambung. Cuba lagi sebentar.')}}
 
 /* ================= MAKLUM BALAS =================
-   Jawapan dihantar terus ke Google Form (BORANG dalam data). Google tak benarkan halaman lain baca jawapannya,
-   jadi kita cuma tahu mesej sampai ke Google, bukan isi balasannya. Salin mesej kekal sebagai sandaran. */
+   Google Form tolak jawapan yang dihantar terus dari laman lain, jadi kita buka borang yang dah siap terisi
+   dan murid tekan Submit sendiri. */
 const FB={rasa:'',susah:'',teks:'',maju:true};
 const fbText=()=>{const weak=known().filter(p=>S.w[p.key].s<=1).sort((a,b)=>S.w[a.key].s-S.w[b.key].s).slice(0,10),n=STOPS.filter((_,i)=>D(i,'S')).length;
   return['Maklum balas: Rian Thai with Thapa','Dari: '+S.name,FB.rasa&&'Rasa: '+FB.rasa,FB.susah&&'Paling susah: '+FB.susah,FB.teks.trim()&&'Komen: '+FB.teks.trim(),
    FB.maju&&`Kemajuan: ${n} daripada ${MAIN.length} tempat siap, ${known().length} daripada ${P.length} frasa dah jumpa`,FB.maju&&weak.length&&'Perlu ulang: '+weak.map(p=>`${rumi(p)} (${mel(p)})`).join(', ')].filter(Boolean).join('\n')};
 const fbMaju=()=>{const l=fbText().split('\n');return FB.maju?l.filter(x=>/^(Kemajuan|Perlu ulang): /.test(x)).join('\n'):''};
-async function fbSend(b){
+function fbSend(){
   if(!FB.rasa&&!FB.susah&&!FB.teks.trim())return toast('Pilih atau tulis sesuatu dulu.');
-  b.disabled=true;b.textContent='Menghantar...';
-  const d=new URLSearchParams();[['nama',S.name],['rasa',FB.rasa],['susah',FB.susah],['komen',FB.teks.trim()],['kemajuan',fbMaju()]].forEach(([k,v])=>v&&d.append(BORANG[k],v));
-  const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);
-  try{await fetch(BORANG.url+'/formResponse',{method:'POST',mode:'no-cors',body:d,signal:c.signal});FB.rasa=FB.susah=FB.teks='';finish('Khop khun!','Maklum balas kamu dah dihantar kepada Khru Sau.',null)}
-  catch(e){b.disabled=false;b.textContent='Hantar kepada Khru Sau';toast('Tak dapat hantar. Semak internet kamu, atau salin mesej.')}
-  finally{clearTimeout(t)}
+  const d=new URLSearchParams({usp:'pp_url'});[['nama',S.name],['rasa',FB.rasa],['susah',FB.susah],['komen',FB.teks.trim()],['kemajuan',fbMaju()]].forEach(([k,v])=>v&&d.append(BORANG[k],v));
+  const u=BORANG.url+'/viewform?'+d;window.open(u,'_blank','noopener');
+  finish('Satu langkah lagi!','Borang Khru Sau dah terbuka dengan jawapan kamu. Tekan <strong>Submit</strong> (Hantar) di bawah borang tu.',null);
+  $('.btns').insertAdjacentHTML('afterbegin',`<a class="btn" style="display:grid;place-items:center;color:inherit;text-decoration:none" target="_blank" rel="noopener" href="${esc(u)}">Buka borang sekali lagi</a>`);
 }
 function balas(){
   show(`${bar('Beritahu Khru Sau')}<div class="page"><div><label id="f1" style="margin-top:8px">Macam mana game ni?</label><div class="seg" role="group" aria-labelledby="f1">${['Seronok','Okey je','Susah'].map(x=>`<button data-a="fr" data-v="${x}" aria-pressed="${FB.rasa===x}">${x}</button>`).join('')}</div></div>
@@ -1365,9 +1303,9 @@ const ACT={
  carta,lbt:v=>{LB.by=v;press('lbt',v);lbDraw()},lbjoin,lbout:(v,b)=>{if(b.dataset.s){lbLeave();toast('Nama kamu dah dibuang dari carta.');carta()}else{b.dataset.s=1;b.textContent='Buang nama saya? Tekan sekali lagi'}},
  balas,fr:v=>{FB.rasa=FB.rasa===v?'':v;press('fr',FB.rasa);$('#fp').textContent=fbText()},
  fwa:()=>{const u='https://wa.me/?text='+encodeURIComponent(fbText());window.open(u,'_blank','noopener')},
- fgo:(v,b)=>fbSend(b),
+ fgo:()=>fbSend(),
  fcp:async()=>{try{await navigator.clipboard.writeText(fbText());toast('Mesej disalin. Tampal dalam chat Khru Sau.')}catch(e){const r=document.createRange();r.selectNodeContents($('#fp'));const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Mesej dah dipilih. Salin secara manual.')}},
- kuiz:()=>{$('dialog')?.close();kuiz()},ulang,sambung:()=>{if(S.pos===0&&nextStop()>0&&learnedStops().some(i=>i>0))S.pos=nextStop();home()},semula,semulaya:semulaYa,lupa,studio:()=>studio(),rec,rgo:v=>recGo(+v),rplay:()=>{const b=clip(RQ.id());if(b)playClip(b)},rdel:recDel,rexp:recExport,rg:v=>{RQ.g=v;studio()},
+ kuiz:()=>{$('dialog')?.close();kuiz()},ulang,sambung:()=>{if(S.pos===0&&nextStop()>0&&learnedStops().some(i=>i>0))S.pos=nextStop();home()},semula,semulaya:semulaYa,lupa,
  lesson,story,review,again:()=>Z.again(),next,
  pick:v=>{const s=Z.q[Z.i];if(Z.lock)return;s.c=+v;result(s.o[+v]===s.p)},
  tl:v=>{const s=Z.q[Z.i];if(Z.lock)return;s.pick.push(+v);tiles()},un:v=>{const s=Z.q[Z.i];if(Z.lock)return;s.pick.splice(+v,1);tiles()},
