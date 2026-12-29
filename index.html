@@ -9,6 +9,12 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314235A'/%3E%3Cpath d='M32 10q18 20 18 31a18 18 0 0 1-36 0q0-11 18-31z' fill='%23FFC91F'/%3E%3C/svg%3E">
 <script>
 /* =====================================================================
+   CARTA: pautan Google Apps Script (berakhir dengan /exec).
+   Kosongkan untuk sembunyikan carta.
+   ===================================================================== */
+const CARTA_URL = '';
+
+/* =====================================================================
    FRASA THAI  (ubah / tambah di sini)
    ---------------------------------------------------------------------
    Setiap baris:  ["rumi=maksud ikut perkataan", "tulisan Thai", "Bahasa Melayu", "nota (pilihan)"]
@@ -437,7 +443,7 @@ h1,h2,h3{font-family:Chonburi,serif;font-weight:400;line-height:1.15;text-wrap:b
 .step{position:absolute;top:50%;width:50px;height:50px;border-radius:50%;background:var(--enamel);border:3px solid var(--ink);display:none;place-items:center;z-index:3}
 .step.l{left:14px}.step.r{right:14px}
 @media(hover:hover) and (min-width:700px){.step{display:grid}}
-nav{display:grid;grid-template-columns:repeat(4,1fr);background:var(--ink);color:#fff;padding:6px 6px calc(6px + env(safe-area-inset-bottom));gap:4px}
+nav{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--ink);color:#fff;padding:6px 6px calc(6px + env(safe-area-inset-bottom));gap:4px}
 nav button{background:none;border:0;border-radius:12px;min-height:56px;font-weight:600;font-size:15px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 nav button:hover{background:#ffffff1f}
 nav svg{width:26px;height:26px}
@@ -599,6 +605,13 @@ h1 small{display:block;font-size:.56em;line-height:1.2;color:#B5125F}
 textarea{width:100%;border:3px solid var(--cobalt);border-radius:12px;background:#fff;color:inherit;padding:10px 14px;font:inherit;font-size:18px;resize:vertical}
 .chk{display:flex;gap:12px;align-items:center;margin-top:16px;min-height:44px;cursor:pointer}.chk input{width:26px;height:26px;flex:none;accent-color:var(--cobalt)}
 .pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:12px 14px}
+.lb{list-style:none;padding:0;margin-top:14px;display:grid;gap:8px}
+.lr{display:flex;align-items:center;gap:10px;background:#fff;border:3px solid var(--cobalt);border-radius:14px;padding:6px 14px 6px 8px;min-height:66px}
+.lr .rk{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:18px;flex:none}
+.lr svg{width:50px;height:46px;flex:none}.lr .nm{flex:1;min-width:0}.lr b{display:block;font-weight:800;font-size:18px;line-height:1.2;overflow-wrap:anywhere}.lr small{color:var(--mute);font-size:15px}
+.lr strong{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.p1 .rk,.p2 .rk,.p3 .rk{border:3px solid var(--ink)}.p1 .rk{background:var(--yellow)}.p2 .rk{background:#D3DAEA}.p3 .rk{background:#EBA66B}
+.lr.me{border-color:var(--ink);background:#FFF1C2}
 </style>
 </head>
 <body>
@@ -800,7 +813,7 @@ const $=(q,e=document)=>e.querySelector(q), $$=(q,e=document)=>[...e.querySelect
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const app=$('#app'), calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const KEY='painai-v1';
-const fresh=()=>({name:'',g:'',hair:'short',baht:0,own:['white','jean'],wear:{shirt:'white',pants:'jean'},w:{},done:{},star:{},pos:0,best:0,day:'',streak:0,all:false,sfx:true,guide:false});
+const fresh=()=>({name:'',g:'',hair:'short',baht:0,own:['white','jean'],wear:{shirt:'white',pants:'jean'},w:{},done:{},star:{},pos:0,best:0,day:'',streak:0,all:false,sfx:true,guide:false,lb:null});
 let S=fresh();
 try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -871,7 +884,7 @@ const beep=(n)=>{if(!S.sfx)return;try{ctx();
 
 /* ---- ikon ---- */
 const I=(d,x='')=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${x}>${d}</svg>`;
-const IC={x:I('<path d="M5 5l14 14M19 5L5 19"/>'),say:I('<path d="M4 9.5v5h3.5L12 18V6L7.500 9.500zM15.500 9q2 3 0 6M18.500 6.500q4 5.500 0 11"/>'),drop:I('<path d="M12 3q7 8 7 12a7 7 0 0 1-14 0q0-4 7-12z"/>'),vs:I('<path d="M4 4l12 12M20 4L8 16M13 19l6-6M5 13l6 6M17 17l3 3M7 17l-3 3"/>'),book:I('<path d="M4 5q4-2 8 0v15q-4-2-8 0zM20 5q-4-2-8 0v15q4-2 8 0z"/>'),me:I('<circle cx="12" cy="8" r="4.500"/><path d="M4 21q0-7 8-7t8 7"/>'),heart:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21Q1 13 3 7.500Q6 1.500 12 7Q18 1.500 21 7.500Q23 13 12 21z"/></svg>',l:I('<path d="M15 4l-8 8 8 8"/>'),r:I('<path d="M9 4l8 8-8 8"/>')};
+const IC={cup:I('<path d="M4 21v-7h5v7M9.500 21V8h5v13M15 21v-9h5v9M3 21h18M12 2.500v2"/>'),x:I('<path d="M5 5l14 14M19 5L5 19"/>'),say:I('<path d="M4 9.5v5h3.5L12 18V6L7.500 9.500zM15.500 9q2 3 0 6M18.500 6.500q4 5.500 0 11"/>'),drop:I('<path d="M12 3q7 8 7 12a7 7 0 0 1-14 0q0-4 7-12z"/>'),vs:I('<path d="M4 4l12 12M20 4L8 16M13 19l6-6M5 13l6 6M17 17l3 3M7 17l-3 3"/>'),book:I('<path d="M4 5q4-2 8 0v15q-4-2-8 0zM20 5q-4-2-8 0v15q4-2 8 0z"/>'),me:I('<circle cx="12" cy="8" r="4.500"/><path d="M4 21q0-7 8-7t8 7"/>'),heart:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21Q1 13 3 7.500Q6 1.500 12 7Q18 1.500 21 7.500Q23 13 12 21z"/></svg>',l:I('<path d="M15 4l-8 8 8 8"/>'),r:I('<path d="M9 4l8 8-8 8"/>')};
 const sayBtn=(k)=>aud(get(k))?`<button class="say" data-a="say" data-v="${esc(k)}" aria-label="Dengar sebutan">${IC.say}</button>`:'';
 const look=()=>{const o={hair:S.hair,skin:'#D99E6E',hc:S.hair==='tudung'?'#F2718F':'#1D1A2B'};Object.values(S.wear).forEach(id=>{const i=SHOP.find(x=>x.id===id);if(i)Object.assign(o,i.o)});return o};
 const toast=t=>{$('.toast')?.remove();const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2600)};
@@ -911,7 +924,7 @@ function home(){
   show(`<div class="road"><div class="top"><h1>Rian Thai <small>with Thapa</small></h1><div class="stat"><span>${streakNow()} hari</span><span>${S.baht} baht</span></div></div>
    <button class="step l" data-a="step" data-v="-1" aria-label="Tempat sebelum">${IC.l}</button><button class="step r" data-a="step" data-v="1" aria-label="Tempat seterusnya">${IC.r}</button>
    <div class="scroll">${ST.svg}</div></div>
-   <nav aria-label="Menu"><button data-a="sk">${IC.drop}Songkran</button><button data-a="lawan">${IC.vs}Lawan</button><button data-a="buku">${IC.book}Buku</button><button data-a="saya">${IC.me}Saya</button></nav>`);
+   <nav aria-label="Menu"><button data-a="sk">${IC.drop}Songkran</button><button data-a="lawan">${IC.vs}Lawan</button><button data-a="buku">${IC.book}Buku</button>${CARTA_URL?`<button data-a="carta">${IC.cup}Carta</button>`:''}<button data-a="saya">${IC.me}Saya</button></nav>`);
   const sc=$('.scroll');
   sc.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){sc.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
   walking=false;place(ST.xs[S.pos],1);
@@ -958,7 +971,7 @@ function review(){
   const q=shuf(ps).map((p,i)=>p.t.length>2&&i%3===2?{k:'tiles',p}:mc(p,aud(p)&&i%4===3?'li':i%2?'mt':'tm'));q.push({k:'match',ps:shuf(ps).slice(0,5)});
   quiz({q,hearts:Infinity,win:()=>{S.baht+=15;mark();save();finish('Ulang kaji siap!','+15 baht. Frasa paling lemah akan keluar dulu lain kali.',['Ulang lagi','data-a="review"'])}});
 }
-function finish(h,p,btn,stars=0){beep('win');show(`<div class="ask"><div class="done">${personSvg(look(),'av')}${stars?`<div class="stars" aria-label="${stars} bintang">${'★'.repeat(stars)}</div>`:''}<h2>${h}</h2><p>${p}</p><div class="btns">${btn?`<button class="btn" ${btn[1]}>${btn[0]}</button>`:''}<button class="btn alt" data-a="home">Balik ke jalan</button></div></div></div>`);
+function finish(h,p,btn,stars=0){beep('win');lbSync();show(`<div class="ask"><div class="done">${personSvg(look(),'av')}${stars?`<div class="stars" aria-label="${stars} bintang">${'★'.repeat(stars)}</div>`:''}<h2>${h}</h2><p>${p}</p><div class="btns">${btn?`<button class="btn" ${btn[1]}>${btn[0]}</button>`:''}<button class="btn alt" data-a="home">Balik ke jalan</button></div></div></div>`);
   onKey=e=>{if(e.key==='Enter'&&document.activeElement===document.body)$('.btn')?.click()}}
 function quiz(o){Z={i:0,n:o.q.length,good:0,...o};show('');ask()}
 function ask(){
@@ -1199,6 +1212,46 @@ function saya(keep){const y=keep?$('.page')?.scrollTop:0;
   <h3>Untuk cikgu</h3><p style="margin-bottom:12px">Rakam sebutan dengan suara sendiri, kemudian letak dalam game untuk murid kamu.</p><button class="btn wide alt" data-a="studio">Buka studio suara</button>
   <div class="btns"><button class="btn alt" data-a="reset">Mula dari kosong</button></div></div>`);if(keep)$('.page').scrollTop=y}
 
+/* ================= CARTA =================
+   Mata = semua baht yang pernah dikumpul, termasuk yang dah dibelanjakan di Almari.
+   Hanya pemain yang tekan Sertai akan dihantar ke Google Sheet cikgu. */
+const LB={by:'m',rows:null,err:false};
+const mata=()=>S.baht+SHOP.filter(i=>S.own.includes(i.id)).reduce((a,i)=>a+i.p,0);
+const rupaKod=()=>[S.hair,...Object.values(S.wear)].join(',');
+function rupaDari(k){const o={skin:'#D99E6E',hair:'short',hc:'#1D1A2B'};String(k).split(',').forEach(x=>{const h=HAIR.find(y=>y[0]===x),i=SHOP.find(y=>y.id===x);if(h)o.hair=x;if(i)Object.assign(o,i.o)});if(o.hair==='tudung')o.hc='#F2718F';return o}
+async function lbCall(body){
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);
+  try{const r=await fetch(CARTA_URL,body?{method:'POST',body:JSON.stringify(body),signal:c.signal}:{signal:c.signal}),j=await r.json();
+    if(!j||!j.ok||!Array.isArray(j.rows))throw Error(j&&j.full?'penuh':'gagal');
+    const num=v=>Number.isFinite(v)?Math.max(0,Math.floor(v)):0;
+    return j.rows.map(x=>({n:String(x.n).slice(0,14),m:num(x.m),s:num(x.s),t:num(x.t),r:String(x.r),me:x.me===true}))}
+  finally{clearTimeout(t)}
+}
+const lbBody=()=>({id:S.lb.id,n:S.lb.n,m:mata(),s:S.best,t:STOPS.filter((_,i)=>D(i,'S')).length,r:rupaKod()});
+async function lbSync(){if(!CARTA_URL||!S.lb)return;try{LB.rows=await lbCall(lbBody())}catch(e){}}
+function lbLeave(){if(!CARTA_URL||!S.lb)return;const id=S.lb.id;S.lb=null;LB.rows=null;save();lbCall({id,del:true}).catch(()=>{})}
+async function carta(){
+  show(`${bar('Carta')}<div class="page"><div id="lj"></div><div class="seg" role="group" aria-label="Susun ikut" style="margin-top:14px"><button data-a="lbt" data-v="m" aria-pressed="${LB.by==='m'}">Mata</button><button data-a="lbt" data-v="s" aria-pressed="${LB.by==='s'}">Songkran</button></div><div id="lb" aria-live="polite"></div><div id="lx"></div></div>`);
+  lbHead();lbDraw();
+  try{LB.rows=await lbCall(S.lb?lbBody():null);LB.err=false}catch(e){LB.err=true}
+  lbDraw();
+}
+function lbHead(){const j=$('#lj');if(!j)return;
+  j.innerHTML=S.lb?`<p style="margin-top:8px">Main lagi untuk naik carta. Markah dihantar sendiri setiap kali kamu habis satu pelajaran, cerita atau game.</p>`
+   :`<div class="mic" style="text-align:left;margin-top:8px"><label for="ln">Nama dalam carta</label><input type="text" id="ln" maxlength="14" autocomplete="off" value="${esc(S.name)}"><p style="margin-top:10px">Nama dan markah kamu boleh dilihat oleh sesiapa yang ada pautan game ni. Guna nama samaran kalau nak.</p><button class="btn wide" style="margin-top:14px" data-a="lbjoin">Sertai carta</button></div>`;
+  $('#lx').innerHTML=S.lb?'<button class="link" style="margin-top:14px" data-a="lbout">Buang nama saya dari carta</button>':''}
+function lbDraw(){const b=$('#lb');if(!b)return;
+  if(!LB.rows){b.innerHTML=LB.err?'<p class="note">Carta tak dapat dibuka. Semak internet kamu, kemudian buka semula. Kemajuan kamu selamat.</p>':'<p style="padding:22px 0">Mengambil carta...</p>';return}
+  const k=LB.by,o=k==='m'?'s':'m',l=LB.rows.filter(x=>x[k]>0||x.me).sort((a,c)=>c[k]-a[k]||c[o]-a[o]);
+  if(!l.length){b.innerHTML='<p style="padding:22px 0">Belum ada sesiapa. Jadi yang pertama!</p>';return}
+  let rank=0;l.forEach((x,i)=>{if(!i||x[k]!==l[i-1][k])rank=i+1;x.k=rank});
+  const top=l.slice(0,30),me=l.find(x=>x.me),row=x=>`<li class="lr ${x.me?'me':''} ${x.k<=3&&x[k]>0?'p'+x.k:''}"><span class="rk">${x.k}</span>${personSvg(rupaDari(x.r)).replace('0 0 100 172','8 0 84 76')}<span class="nm"><b>${esc(x.n)}${x.me?' (kamu)':''}</b><small>${x.t} daripada ${STOPS.length} tempat</small></span><strong>${x[k].toLocaleString('ms-MY')}</strong></li>`;
+  b.innerHTML=`${LB.err?'<p class="note">Tak dapat sambung. Ini carta terakhir yang diterima.</p>':''}<ol class="lb">${top.map(row).join('')}${me&&!top.includes(me)?row(me):''}</ol>`}
+async function lbjoin(v,b){const n=$('#ln').value.trim();if(!n)return $('#ln').focus();b.disabled=true;b.textContent='Menghantar...';
+  const id=Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(16).padStart(2,'0')).join('');S.lb={id,n};
+  try{LB.rows=await lbCall(lbBody());LB.err=false;save();beep('win');lbHead();lbDraw()}
+  catch(e){S.lb=null;b.disabled=false;b.textContent='Sertai carta';toast(e.message==='penuh'?'Carta dah penuh. Beritahu cikgu kamu.':'Tak dapat sambung. Cuba lagi sebentar.')}}
+
 /* ================= MAKLUM BALAS =================
    Tiada pelayan: mesej disusun di sini, murid sendiri yang hantar melalui WhatsApp atau salin */
 const FB={rasa:'',susah:'',teks:'',maju:true};
@@ -1222,6 +1275,7 @@ const ACT={
  home,say:v=>sp(get(v)),sayn:()=>spN(Y.line,Y.npc.v),shut:()=>$('dialog')?.close(),
  dg:v=>{draft.g=v;press('dg',v)},dh:v=>{draft.hair=v;press('dh',v)},
  stop:v=>walk(+v,()=>sheet(+v)),step:v=>step(+v),goto:v=>{home();requestAnimationFrame(()=>walk(+v,()=>sheet(+v)))},
+ carta,lbt:v=>{LB.by=v;press('lbt',v);lbDraw()},lbjoin,lbout:(v,b)=>{if(b.dataset.s){lbLeave();toast('Nama kamu dah dibuang dari carta.');carta()}else{b.dataset.s=1;b.textContent='Buang nama saya? Tekan sekali lagi'}},
  balas,fr:v=>{FB.rasa=FB.rasa===v?'':v;press('fr',FB.rasa);$('#fp').textContent=fbText()},
  fwa:()=>{const u='https://wa.me/?text='+encodeURIComponent(fbText());window.open(u,'_blank','noopener')},
  fcp:async()=>{try{await navigator.clipboard.writeText(fbText());toast('Mesej disalin. Tampal dalam chat cikgu.')}catch(e){const r=document.createRange();r.selectNodeContents($('#fp'));const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Mesej dah dipilih. Salin secara manual.')}},
@@ -1237,7 +1291,7 @@ const ACT={
  buy:v=>{const i=SHOP.find(x=>x.id===v);if(!S.own.includes(v)){if(S.baht<i.p)return toast(`Kurang ${i.p-S.baht} baht lagi. Main satu pelajaran atau cerita.`);S.baht-=i.p;S.own.push(v);beep('win')}
    if(S.wear[i.t]===v){if(i.t!=='shirt'&&i.t!=='pants')delete S.wear[i.t]}else S.wear[i.t]=v;save();saya(true)},
  hair:v=>{S.hair=v;save();saya(true)},sg:v=>{S.g=v;save();saya(true)},sfx:v=>{S.sfx=!!v;save();saya(true)},all:v=>{S.all=!!v;save();saya(true)},
- reset:(v,b)=>{if(b.dataset.s){S=fresh();save();draft=null;start()}else{b.dataset.s=1;b.textContent='Padam semua kemajuan? Tekan sekali lagi'}}
+ reset:(v,b)=>{if(b.dataset.s){lbLeave();S=fresh();save();draft=null;start()}else{b.dataset.s=1;b.textContent='Padam semua kemajuan? Tekan sekali lagi'}}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;ACT[b.dataset.a]?.(b.dataset.v,b)});
 document.addEventListener('keydown',e=>{if(e.target.matches?.('input,select,textarea'))return;const s=e.target.closest?.('.stop');if(s&&(e.key==='Enter'||e.key===' ')){e.preventDefault();ACT.stop(s.dataset.v);return}if(!e.repeat||/^Arrow/.test(e.key))onKey?.(e)});
