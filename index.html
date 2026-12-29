@@ -612,6 +612,12 @@ textarea{width:100%;border:3px solid var(--cobalt);border-radius:12px;background
 .lr strong{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
 .p1 .rk,.p2 .rk,.p3 .rk{border:3px solid var(--ink)}.p1 .rk{background:var(--yellow)}.p2 .rk{background:#D3DAEA}.p3 .rk{background:#EBA66B}
 .lr.me{border-color:var(--ink);background:#FFF1C2}
+.rh{font-size:19px;margin:12px 0 0}
+.pairs .opt{position:relative}
+.pairs .opt.sel{background:var(--cobalt);border-color:var(--ink);color:#fff}
+.pk{border-color:var(--ink);color:var(--ink);padding-left:38px!important}
+.pk1{background:#FFD23F}.pk2{background:#FF9CC4}.pk3{background:#86DDB0}.pk4{background:#86C5FF}.pk5{background:#CDB2F7}
+.pn{position:absolute;left:8px;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;font-size:15px;font-weight:800;display:grid;place-items:center;line-height:1}
 </style>
 </head>
 <body>
@@ -897,8 +903,8 @@ const streakNow=()=>{const d=today(),y=new Date(Date.parse(d)-864e5).toISOString
 
 /* ---- kemajuan ---- */
 const D=(i,k)=>!!S.done[STOPS[i].id+k];
-const open=i=>S.all||i===0||D(i-1,'S')||D(i,'A')||D(i,'S');
-const stState=i=>{const id=STOPS[i].id;if(D(i,'S'))return{cls:'done',stars:S.star[id]||1,label:'Siap'};if(!open(i))return{cls:'lock',label:'Terkunci'};if(i===0)return{cls:'now',tag:'Kuiz dulu',label:'Kuiz belum dibuat'};const n=['A','B'].filter(k=>D(i,k)).length;return{cls:'now',tag:n?`Siap ${n}/3`:'Mula sini',label:`${n} daripada 3 siap`}};
+const open=i=>S.all||i<2||D(i-1,'S')||D(i,'A')||D(i,'S');
+const stState=i=>{const id=STOPS[i].id;if(D(i,'S'))return{cls:'done',stars:S.star[id]||1,label:'Siap'};if(!open(i))return{cls:'lock',label:'Terkunci'};if(i===0)return{cls:'now',tag:'Kuiz asas',label:'Kuiz asas belum dibuat'};const n=['A','B'].filter(k=>D(i,k)).length;return{cls:'now',tag:n?`Siap ${n}/3`:'Mula sini',label:`${n} daripada 3 siap`}};
 
 /* ================= MULA ================= */
 let draft=null;
@@ -946,7 +952,7 @@ function sheet(i){
   const d=document.createElement('dialog');d.setAttribute('aria-labelledby','sh');
   d.innerHTML=`<header><div><h2 id="sh">${st.place}</h2><p>Pukul ${st.time}. ${st.topic}.</p></div><button class="ico" data-a="shut" aria-label="Tutup">${IC.x}</button></header>
    ${o?'':`<p style="margin-bottom:12px"><strong>Tempat ni belum buka.</strong> Habiskan cerita di ${STOPS[i-1].place} dulu.</p>`}
-   <div class="rows">${i===0?`<button class="row ${D(0,'S')?'':'now'}" data-a="kuiz"><span><strong>Kuiz pemanasan</strong><small>15 soalan pendek</small></span><em>${D(0,'S')?'★'.repeat(S.star.kelas||1):'Main'}</em></button>${PARTS(0).map(k=>`<button class="row" data-a="lesson" data-v="0${k}"><span><strong>${GROUP[k]}</strong><small>Ulang ${ph[k].length} perkataan</small></span><em>${D(0,k)?'Siap':'Main'}</em></button>`).join('')}`:row('A','Pelajaran 1',ph.A.length+' frasa baru',o)+row('B','Pelajaran 2',ph.B.length+' frasa baru',o&&(b||D(i,'A')))+row('S','Cerita: '+STORIES[st.id].title,'Guna semua yang kamu belajar',o&&(b||D(i,'A')&&D(i,'B')))}</div>`;
+   <div class="rows">${i===0?kelasRows():''}${i===0?'':row('A','Pelajaran 1',ph.A.length+' frasa baru',o)+row('B','Pelajaran 2',ph.B.length+' frasa baru',o&&(b||D(i,'A')))+row('S','Cerita: '+STORIES[st.id].title,'Guna semua yang kamu belajar',o&&(b||D(i,'A')&&D(i,'B')))}</div>`;
   $('dialog')?.remove();document.body.append(d);d.addEventListener('close',()=>d.remove());d.addEventListener('click',e=>{if(e.target===d)d.close()});d.showModal();
 }
 
@@ -980,7 +986,7 @@ function ask(){
   const s=z.q[z.i];z.lock=false;let c='',f='';
   const cont='<button class="btn wide" data-a="next">Teruskan</button>';
   if(s.k==='guide'){c=`<h2 style="font-size:28px">Cara baca</h2><p style="margin-top:8px">Setiap perkataan ada ejaan sebutan berwarna biru. Garis di atasnya tunjuk nada suara:</p><div style="margin:14px 0 4px">${gloss(get('khun cheur arai').t)}</div>${guide()}`;f=cont}
-  if(s.k==='intro'){c=`<p class="cue">${s.p.ch===0?'Ingat balik':'Frasa baru'}</p><div class="head">${gloss(s.p.t,'lg')}${sayBtn(s.p.key)}</div><p class="mean">${blob(s.p)}${esc(mel(s.p))}</p>${s.p.note?`<p class="note">${s.p.note}</p>`:''}`;f=cont}
+  if(s.k==='intro'){c=`<p class="cue">${s.p.ch===0||S.w[s.p.key]?'Ingat balik':'Frasa baru'}</p><div class="head">${gloss(s.p.t,'lg')}${sayBtn(s.p.key)}</div><p class="mean">${blob(s.p)}${esc(mel(s.p))}</p>${s.p.note?`<p class="note">${s.p.note}</p>`:''}`;f=cont}
   if(s.k==='mc'){const w=wrongs(s.p,3,z.pool);s.o=shuf([s.p,...w]);const L=s.d==='mt';
     c=`<p class="cue">${s.d==='li'?'Dengar. Apa maksudnya?':L?'Macam mana nak cakap ni dalam Thai?':'Apa maksudnya?'}</p><div class="head">${s.d==='li'?`<div><button class="btn alt" data-a="say" data-v="${esc(s.p.key)}" style="display:flex;gap:12px;align-items:center"><span style="width:28px;display:grid">${IC.say}</span>Dengar lagi</button></div>`:`<div class="big">${L?blob(s.p)+esc(mel(s.p)):esc(rumi(s.p))}</div>${L?'':sayBtn(s.p.key)}`}</div>
     <div class="opts">${s.o.map((p,i)=>`<button class="opt" data-a="pick" data-v="${i}">${esc(L?rumi(p):mel(p))}</button>`).join('')}</div>`}
@@ -998,7 +1004,7 @@ const guide=()=>`<div class="tones">${[['M','Suara biasa, tak naik tak turun'],[
 function tiles(){const s=Z.q[Z.i];$('#ln').innerHTML=s.pick.map((b,i)=>`<button class="tile" data-a="un" data-v="${i}">${esc(s.bank[b])}</button>`).join('');
   $('#bk').innerHTML=s.bank.map((w,i)=>`<button class="tile" data-a="tl" data-v="${i}" ${s.pick.includes(i)?'disabled':''}>${esc(w)}</button>`).join('');const c=$('[data-a=check]');if(c)c.disabled=!s.pick.length}
 function result(ok){
-  const z=Z,s=z.q[z.i];if(z.lock)return;z.lock=true;stopLoop();stopLoop=()=>{};beep(ok?'ok':'no');learn(s.p,ok);if(!ok)z.missed?.add(s.p);
+  const z=Z,s=z.q[z.i];if(z.lock)return;z.lock=true;stopLoop();stopLoop=()=>{};beep(ok?'ok':'no');if(!z.timed||S.w[s.p.key])learn(s.p,ok);if(!ok)z.missed?.add(s.p);
   if(s.k==='mc')$$('.opt').forEach((b,i)=>{b.disabled=true;if(s.o[i]===s.p)b.classList.add('ok');else if(i===s.c)b.classList.add('no');else b.classList.add('dim')});
   if(s.k==='tiles')$$('.tile').forEach(b=>b.disabled=true);
   if(ok)z.good++;
@@ -1016,28 +1022,68 @@ function next(){const z=Z;if(z.hearts<=0){z.lock=true;show(`<div class="ask"><di
 function pair(v,b){const s=Z.q[Z.i];if(b.disabled)return;const side=v[0],p=s[side][+v.slice(1)];
   if(!s.sel||s.sel.side===side){$$('.opt.sel').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');s.sel={side,p,b};if(side==='L')sp(p);return}
   const a=s.sel;s.sel=null;a.b.classList.remove('sel');
-  if(a.p===p){[a.b,b].forEach(x=>{x.classList.add('ok');x.disabled=true});beep('ok');learn(p,true);if(--s.left===0){const f=$('.foot');f.hidden=false;f.className='foot ok';f.innerHTML='<div><h3>Semua padan!</h3><button class="btn wide" data-a="next">Teruskan</button></div>'}}
+  if(a.p===p){const c=s.ps.length-s.left+1;[a.b,b].forEach(x=>{x.classList.add('pk','pk'+c);x.disabled=true;x.insertAdjacentHTML('afterbegin',`<span class="pn" aria-label="pasangan ${c}">${c}</span>`)});beep('ok');learn(p,true);if(--s.left===0){const f=$('.foot');f.hidden=false;f.className='foot ok';f.innerHTML='<div><h3>Semua padan!</h3><button class="btn wide" data-a="next">Teruskan</button></div>'}}
   else{beep('no');if(Z.missed){Z.missed.add(a.p);Z.missed.add(p)}[a.b,b].forEach(x=>{x.classList.add('no');setTimeout(()=>x.classList.remove('no'),450)})}}
 function qkey(e){if(e.key==='Enter'&&(document.activeElement===document.body||!app.contains(document.activeElement))){e.preventDefault();($('[data-a=next]')||$('[data-a=check]:not(:disabled)'))?.click()}
   if(/^[1-4]$/.test(e.key))$$('.opt[data-a=pick]')[e.key-1]?.click()}
 
-/* ================= KUIZ PEMANASAN ================= */
-function kuizIntro(){show(`<div class="ask"><div class="done">${personSvg(look(),'av')}<h2>Sawatdee, ${esc(S.name)}!</h2><p>Sebelum mula jalan, jom tengok berapa banyak yang kamu masih ingat dari kelas: nombor, warna, barang, muka dan hari.</p><p>15 soalan. Salah pun tak apa.</p><div class="btns"><button class="btn" data-a="kuiz">Mula kuiz</button><button class="btn alt" data-a="nanti">Nanti dulu</button></div></div></div>`)}
+/* ================= KUIZ DI SEKOLAH =================
+   Kuiz asas: perkataan yang cikgu dah ajar sebelum game.
+   Kuiz ulangan: ikut pelajaran yang pemain ni dah siapkan. */
+const learned=i=>P.filter(p=>p.ch===i&&(D(i,p.part)||i===0&&D(0,'S')));
+const learnedStops=()=>STOPS.map((_,i)=>i).filter(i=>learned(i).length);
+const canUlang=()=>learnedStops().flatMap(learned).length>=5;
+const nextStop=()=>{const i=STOPS.findIndex((_,k)=>k>0&&!D(k,'S'));return i<0?S.pos:i};
+const goBtn=(t='Sambung ke')=>[`${t} ${STOPS[nextStop()].place}`,`data-a="goto" data-v="${nextStop()}"`];
+function kelasRows(){
+  const L=learnedStops().filter(i=>i>0&&learned(i).length>=5),row=(a,v,t,sub,em,now)=>`<button class="row ${now?'now':''}" data-a="${a}" data-v="${v}"><span><strong>${t}</strong><small>${sub}</small></span><em>${em}</em></button>`;
+  return `${L.length?row('ulang','','Kuiz ulangan','Campuran semua yang kamu dah belajar','Main',true):''}
+   ${row('kuiz','','Kuiz asas','Nombor, warna, barang, muka dan hari',D(0,'S')?'★'.repeat(S.star.kelas||1):'Main',!L.length&&!D(0,'S'))}
+   ${L.map(i=>row('ulang',i,'Kuiz '+STOPS[i].place,STOPS[i].topic,'Main')).join('')}
+   <h3 class="rh">Ulang perkataan kelas</h3>${PARTS(0).map(k=>row('lesson','0'+k,GROUP[k],PHRASES.kelas[k].length+' perkataan',D(0,k)?'Siap':'Main')).join('')}`}
+/* pemain baru: cuba kuiz asas, atau terus ke episod pertama */
+function kuizIntro(){show(`<div class="ask"><div class="done">${personSvg(look(),'av')}<h2>Sawatdee, ${esc(S.name)}!</h2><p>Dah pernah belajar sikit dengan cikgu? Cuba kuiz asas: nombor, warna, barang, muka dan hari. 15 soalan, salah pun tak apa.</p><p>Kalau belum, terus je ke episod pertama.</p><div class="btns"><button class="btn" data-a="kuiz">Cuba kuiz asas</button><button class="btn alt" data-a="goto" data-v="1">Langkau ke ${STOPS[1].place}</button></div></div></div>`)}
+/* pemain lama: sambung atau mula semula */
+function welcome(){
+  const L=learnedStops(),n=STOPS.filter((_,i)=>D(i,'S')).length,last=L[L.length-1],q=canUlang();
+  show(`<div class="ask"><div class="done">${personSvg(look(),'av')}<h2>Selamat kembali, ${esc(S.name)}!</h2><p>${last>0?`Kamu dah belajar sampai <strong>${STOPS[last].place}</strong>. `:''}${n} daripada ${STOPS.length} tempat siap.</p>${q?`<p>Nak panaskan otak dulu? Kuiz ulangan ni pendek, dan soalannya dari apa yang kamu dah belajar sahaja.</p>`:''}
+   <div class="btns">${q?`<button class="btn" data-a="ulang" data-v="">Sambung dengan kuiz ulangan</button><button class="btn alt" data-a="sambung">Sambung tanpa kuiz</button>`:`<button class="btn" data-a="sambung">Sambung</button>`}<button class="link" data-a="semula">Mula semula dari awal</button></div></div></div>`)}
+function semula(){show(`<div class="ask"><div class="done">${personSvg({...look(),mood:'shock'},'av')}<h2>Mula semula?</h2><p>Semua pelajaran, cerita, bintang dan kekuatan perkataan akan jadi kosong.</p><p>Nama, baht, baju dan kedudukan dalam carta kamu kekal.</p><div class="btns"><button class="btn alt" data-a="semulaya">Ya, mula semula</button><button class="btn" data-a="sambung">Tak, sambung je</button></div></div></div>`)}
+function semulaYa(){Object.assign(S,{w:{},done:{},star:{},pos:0,guide:false});LUPA=[];save();kuizIntro()}
+
 function kuiz(){
   const q=[],seen=[];
   PARTS(0).forEach(k=>{const ps=shuf(P.filter(p=>p.ch===0&&p.part===k)),a=ps.slice(0,2),b=ps.length>=7?ps.slice(2,7):ps.slice(0,5);
     q.push(mc(a[0],'mt'),mc(a[1],aud(a[1])?'li':'tm'),{k:'match',ps:b});seen.push(...new Set([...a,...b]))});
   quiz({q,hearts:Infinity,once:true,missed:new Set(),win:z=>{
     seen.forEach(p=>{S.w[p.key]={s:z.missed.has(p)?0:3,t:Date.now()}});
-    const first=!D(0,'S'),n=seen.length,ok=n-z.missed.size,st=ok/n>.9?3:ok/n>.65?2:1,g=(first?30:5)+ok;S.done.kelasS=1;S.star.kelas=Math.max(st,S.star.kelas||0);S.baht+=g;mark();save();LUPA=[...z.missed];
-    finish(ok===n?'Ingat semua!':ok/n>.65?'Ingatan kuat!':'Permulaan yang baik!',`Kamu ingat ${ok} daripada ${n} perkataan. +${g} baht.`,LUPA.length?['Ulang yang terlupa','data-a="lupa"']:['Mula jalan','data-a="goto" data-v="1"'],st);
-    $('.btns').insertAdjacentHTML('beforebegin',`<div class="score">${PARTS(0).map(k=>{const a=seen.filter(p=>p.part===k),b=a.filter(p=>!z.missed.has(p)).length;return`<div><span>${GROUP[k]}</span><span class="meter"><i style="width:${100*b/a.length}%"></i></span><strong>${b}/${a.length}</strong></div>`}).join('')}</div>`);
-    if(LUPA.length)$('.btns .btn').insertAdjacentHTML('afterend','<button class="btn alt" data-a="goto" data-v="1">Mula jalan</button>');
+    const first=!D(0,'S'),ok=seen.length-z.missed.size,st=ok/seen.length>.9?3:ok/seen.length>.65?2:1;
+    S.done.kelasS=1;S.star.kelas=Math.max(st,S.star.kelas||0);
+    kuizEnd(z,seen,PARTS(0).map(k=>[GROUP[k],p=>p.part===k]),first?30:5,st);
   }});
 }
+/* v kosong = campuran, atau nombor tempat */
+function ulang(v){
+  $('dialog')?.close();
+  const L=v===''||v===undefined?learnedStops():[+v],all=L.flatMap(learned);if(all.length<5)return toast('Siapkan Pelajaran 1 dulu, baru ada soalan.');
+  const weak=ps=>ps.map(p=>[p,(S.w[p.key]?.s??0)+Math.random()*2.5]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
+  /* separuh dari tempat terbaru, selebihnya perkataan paling lemah dari tempat lama */
+  const newest=weak(learned(L[L.length-1])),old=weak(L.slice(0,-1).flatMap(learned)),pick=[...newest.slice(0,old.length?5:10)];
+  pick.push(...old.slice(0,10-pick.length));if(pick.length<10)pick.push(...newest.slice(5).filter(p=>!pick.includes(p)).slice(0,10-pick.length));
+  const rest=shuf(all.filter(p=>!pick.includes(p))),m=[];for(const p of [...rest,...shuf(pick)])if(m.length<5&&!m.some(x=>near(x,p)))m.push(p);
+  const q=shuf(pick).map((p,i)=>i%4===2&&p.t.length>2?{k:'tiles',p}:mc(p,i%2?'mt':i%4===0&&aud(p)?'li':'tm'));q.splice(Math.ceil(q.length/2),0,{k:'match',ps:shuf(m)});
+  const seen=[...new Set([...pick,...m])];
+  quiz({q,hearts:Infinity,once:true,missed:new Set(),win:z=>kuizEnd(z,seen,L.length>1?L.filter(i=>seen.some(p=>p.ch===i)).map(i=>[i?STOPS[i].place:'Asas',p=>p.ch===i]):PARTS(L[0]).filter(k=>seen.some(p=>p.part===k)).map(k=>[L[0]?'Pelajaran '+(k==='A'?1:2):GROUP[k],p=>p.part===k]),5,0)});
+}
 let LUPA=[];
+function kuizEnd(z,seen,groups,bonus,stars){
+  const n=seen.length,ok=n-z.missed.size,g=bonus+ok;S.baht+=g;mark();save();LUPA=[...z.missed];const go=goBtn();
+  finish(ok===n?'Ingat semua!':ok/n>.65?'Ingatan kuat!':'Permulaan yang baik!',`Kamu ingat ${ok} daripada ${n} perkataan. +${g} baht.`,LUPA.length?['Ulang yang terlupa','data-a="lupa"']:go,stars);
+  $('.btns').insertAdjacentHTML('beforebegin',`<div class="score">${groups.map(([t,f])=>{const a=seen.filter(f),b=a.filter(p=>!z.missed.has(p)).length;return`<div><span>${t}</span><span class="meter"><i style="width:${100*b/a.length}%"></i></span><strong>${b}/${a.length}</strong></div>`}).join('')}</div>`);
+  if(LUPA.length)$('.btns .btn').insertAdjacentHTML('afterend',`<button class="btn alt" ${go[1]}>${go[0]}</button>`);
+}
 function lupa(){const q=[];for(let a=0;a<LUPA.length;a+=3){const c=LUPA.slice(a,a+3);c.forEach(p=>q.push({k:'intro',p}));shuf(c).forEach((p,i)=>q.push(mc(p,i%2?'mt':'tm')))}
-  quiz({q,hearts:Infinity,pool:P.filter(p=>p.ch===0),win:()=>{S.baht+=10;save();finish('Dah ingat balik!','+10 baht. Sekarang kamu sedia untuk keluar.',['Mula jalan','data-a="goto" data-v="1"'])}})}
+  quiz({q,hearts:Infinity,win:()=>{S.baht+=10;save();finish('Dah ingat balik!','+10 baht. Sekarang kamu sedia untuk sambung.',goBtn())}})}
 
 /* ================= STUDIO SUARA (untuk cikgu) ================= */
 const RQ={g:'',tp:'0',i:0,list:[],id(){return this.list[this.i]?.id}};
@@ -1279,7 +1325,7 @@ const ACT={
  balas,fr:v=>{FB.rasa=FB.rasa===v?'':v;press('fr',FB.rasa);$('#fp').textContent=fbText()},
  fwa:()=>{const u='https://wa.me/?text='+encodeURIComponent(fbText());window.open(u,'_blank','noopener')},
  fcp:async()=>{try{await navigator.clipboard.writeText(fbText());toast('Mesej disalin. Tampal dalam chat cikgu.')}catch(e){const r=document.createRange();r.selectNodeContents($('#fp'));const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Mesej dah dipilih. Salin secara manual.')}},
- kuiz,lupa,studio:()=>studio(),rec,rgo:v=>recGo(+v),rplay:()=>{const b=clip(RQ.id());if(b)playClip(b)},rdel:recDel,rexp:recExport,rg:v=>{RQ.g=v;studio()},nanti:()=>home(),
+ kuiz:()=>{$('dialog')?.close();kuiz()},ulang,sambung:()=>{if(S.pos===0&&nextStop()>0&&learnedStops().some(i=>i>0))S.pos=nextStop();home()},semula,semulaya:semulaYa,lupa,studio:()=>studio(),rec,rgo:v=>recGo(+v),rplay:()=>{const b=clip(RQ.id());if(b)playClip(b)},rdel:recDel,rexp:recExport,rg:v=>{RQ.g=v;studio()},
  lesson,story,review,again:()=>Z.again(),next,
  pick:v=>{const s=Z.q[Z.i];if(Z.lock)return;s.c=+v;result(s.o[+v]===s.p)},
  tl:v=>{const s=Z.q[Z.i];if(Z.lock)return;s.pick.push(+v);tiles()},un:v=>{const s=Z.q[Z.i];if(Z.lock)return;s.pick.splice(+v,1);tiles()},
@@ -1295,8 +1341,8 @@ const ACT={
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;ACT[b.dataset.a]?.(b.dataset.v,b)});
 document.addEventListener('keydown',e=>{if(e.target.matches?.('input,select,textarea'))return;const s=e.target.closest?.('.stop');if(s&&(e.key==='Enter'||e.key===' ')){e.preventDefault();ACT.stop(s.dataset.v);return}if(!e.repeat||/^Arrow/.test(e.key))onKey?.(e)});
-document.addEventListener('submit',e=>{e.preventDefault();const n=$('#nm').value.trim();if(!n)return $('#nm').focus();if(!draft.g)return toast('Pilih khrap atau kha dulu.');const first=!D(0,'S');S.name=n;S.g=draft.g;S.hair=draft.hair;save();if(first&&!readHash())kuizIntro();else begin()});
-const begin=()=>{const v=readHash();if(!S.name||!S.g)start();else if(v)invited(v);else home()};
+document.addEventListener('submit',e=>{e.preventDefault();const n=$('#nm').value.trim();if(!n)return $('#nm').focus();if(!draft.g)return toast('Pilih khrap atau kha dulu.');const first=!Object.keys(S.done).length;S.name=n;S.g=draft.g;S.hair=draft.hair;save();if(first&&!readHash())kuizIntro();else begin()});
+const begin=()=>{const v=readHash();if(!S.name||!S.g)start();else if(v)invited(v);else if(Object.keys(S.done).length)welcome();else kuizIntro()};
 addEventListener('hashchange',()=>readHash()&&begin());
 addEventListener('resize',()=>{if($('.road')&&!walking)place(ST.xs[S.pos],1)});
 begin();loadClips();
