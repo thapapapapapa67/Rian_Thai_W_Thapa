@@ -586,8 +586,10 @@ label{font-weight:600;display:block;margin-bottom:6px}
 .th,.thl{font-family:ThaiL,'Noto Sans Thai Looped',sans-serif;font-weight:600;line-height:1.55}
 .gl .th{font-size:19px;min-height:1.55em}.gl b{font-size:18px}.gl{gap:10px 14px}
 .gl.lg{gap:18px 18px}.gl.lg .th{font-size:27px}.gl.lg b{font-size:clamp(24px,6.4vw,29px)}
-.gl{align-items:flex-end}.gl .rs{display:flex}.rs>span{display:flex;flex-direction:column;align-items:center}.rs svg{width:16px;height:12px;margin:0 -5px;color:#C4166A}
-.gl.lg .rs svg{width:22px;height:16px;margin:0 -7px}
+.gl{align-items:flex-end}
+.sb{display:flex;gap:4px;align-items:flex-end;color:var(--cobalt);font-weight:600;font-size:16px;line-height:1.2;min-height:31px}
+.sb>span{display:flex;flex-direction:column;align-items:center}.sb svg{width:19px;height:12px;color:#C4166A}
+.gl.lg .sb{font-size:20px;margin-top:2px;min-height:40px}.gl.lg .sb svg{width:25px;height:16px}
 .thl{display:block;font-size:19px}.big .thl{font-size:26px}
 .blob{display:inline-block;width:1.05em;height:1.05em;border-radius:50%;border:3px solid var(--ink);vertical-align:-.16em;margin-right:.4em}
 .tones{display:grid;gap:7px;margin-top:12px}.tones>div{display:flex;gap:14px;align-items:center}.tones svg{width:44px;height:28px;flex:none;color:#C4166A}.tones strong{margin-right:8px}
@@ -651,9 +653,10 @@ function sebutTok(t,i){
   if(r==='kha'&&t[i-1]?.r==='na')n='H';
   return e[0].map((s,k)=>[s,n[k]]);
 }
-/* rumi dengan garis nada di atas setiap suku kata */
-const sebut=(t,i)=>{const x=t[i],e=sebutTok(t,i);if(!e)return null;let at=0;
-  return `<b class="rs">${e.map(([s,n],k)=>{at+=s.length;const h=x.r[at]==='-'?(at++,'-'):'';return`<span>${garis(n)}<span>${s}${h}${k===e.length-1?x.p:''}</span></span>`}).join('')}</b>`};
+/* tukar ejaan rumi Thai kepada ejaan yang orang Melayu boleh terus baca */
+const ejaMelayu=s=>s.toLowerCase().replace(/^g/,'k').replace(/j/g,'c').replace(/eur/,'eu').replace(/er/,'e').replace(/or/,'o').replace(/oh/,'o').replace(/ee/,'ii').replace(/oo/,'uu').replace(/ae/,'é').replace(/uay$/,'uai').replace(/lay$/,'lei').replace(/^le$/,'lei').replace(/^me$/,'mei');
+/* ejaan biru: bunyi sebenar ikut ejaan Melayu, dengan garis nada di atas setiap suku kata */
+const sebut=(t,i)=>{const e=sebutTok(t,i);return e?`<span class="sb">${e.map(([s,n])=>`<span>${garis(n)}${ejaMelayu(s)}</span>`).join('')}</span>`:'<span class="sb"></span>'};
 
 /* ===== Lukisan (semua SVG asal) ===== */
 const INK='#14235A';
@@ -846,7 +849,7 @@ const pol=()=>S.g==='m'?'khrap':'kha', me=()=>S.g==='m'?'phom':'chan';
 const toks=t=>t.map(x=>x.r==='{P}'?{r:pol(),g:'(sopan)',p:x.p,th:thai(x.th||'')}:x.r==='{I}'?{r:me(),g:'saya',p:x.p,th:thai(x.th||'')}:x.r==='{N}'?{r:S.name,g:'(nama)',p:x.p,th:''}:x);
 const rumi=p=>toks(p.t).map(x=>x.r+x.p).join(' ');
 const mel=p=>p.m.replace('{N}',S.name);
-const gloss=(t,c='',sb=true)=>{const k=toks(t);return`<div class="gl ${c}">${k.map((x,i)=>`<span class="w"><span class="th" lang="th">${esc(x.th||'')}</span>${sb&&sebut(k,i)||`<b>${esc(x.r+x.p)}</b>`}<i>${esc(x.g)}</i></span>`).join('')}</div>`};
+const gloss=(t,c='',sb=true)=>{const k=toks(t);return`<div class="gl ${c}">${k.map((x,i)=>`<span class="w"><span class="th" lang="th">${esc(x.th||'')}</span><b>${esc(x.r+x.p)}</b>${sb?sebut(k,i):''}<i>${esc(x.g)}</i></span>`).join('')}</div>`};
 const thai=s=>s.replace('{P}',S.g==='m'?'ครับ':'ค่ะ').replace('{Q}',S.g==='m'?'ครับ':'คะ').replace('{I}',S.g==='m'?'ผม':'ฉัน').replace('{N}',S.name);
 const near=(a,b)=>a.m===b.m||rumi(a)===rumi(b)||NEAR.some(g=>g.includes(a.key)&&g.includes(b.key));
 let rnd=Math.random;
@@ -990,7 +993,7 @@ function ask(){
   stopLoop();stopLoop=()=>{};
   const s=z.q[z.i];z.lock=false;let c='',f='';
   const cont='<button class="btn wide" data-a="next">Teruskan</button>';
-  if(s.k==='guide'){c=`<h2 style="font-size:28px">Cara baca</h2><p style="margin-top:8px">Atas sekali tulisan Thai, tengah cara sebut, bawah maksudnya. Garis merah jambu tunjuk nada suara:</p><div style="margin:14px 0 4px">${gloss(get('khun cheur arai').t)}</div>${guide()}`;f=cont}
+  if(s.k==='guide'){c=`<h2 style="font-size:28px">Cara baca</h2><p style="margin-top:8px">Dari atas: tulisan Thai, ejaan rumi, bunyi sebenar (biru), dan maksudnya. Ejaan biru ikut bunyi Melayu, jadi baca terus. Garis merah jambu tunjuk nada suara:</p><div style="margin:14px 0 4px">${gloss(get('khun cheur arai').t)}</div>${guide()}`;f=cont}
   if(s.k==='intro'){c=`<p class="cue">${s.p.ch===0||S.w[s.p.key]?'Ingat balik':'Frasa baru'}</p><div class="head">${gloss(s.p.t,'lg')}${sayBtn(s.p.key)}</div><p class="mean">${blob(s.p)}${esc(mel(s.p))}</p>${s.p.note?`<p class="note">${s.p.note}</p>`:''}`;f=cont}
   if(s.k==='mc'){const w=wrongs(s.p,3,z.pool);s.o=shuf([s.p,...w]);const L=s.d==='mt';
     c=`<p class="cue">${s.d==='li'?'Dengar. Apa maksudnya?':L?'Macam mana nak cakap ni dalam Thai?':'Apa maksudnya?'}</p><div class="head">${s.d==='li'?`<div><button class="btn alt" data-a="say" data-v="${esc(s.p.key)}" style="display:flex;gap:12px;align-items:center"><span style="width:28px;display:grid">${IC.say}</span>Dengar lagi</button></div>`:`<div class="big">${L?blob(s.p)+esc(mel(s.p)):`<span class="thl" lang="th">${esc(thai(s.p.th))}</span>${esc(rumi(s.p))}`}</div>${L?'':sayBtn(s.p.key)}`}</div>
@@ -1005,7 +1008,7 @@ function ask(){
   onKey=qkey;
   if(z.timed){const t0=performance.now();let raf;const T=8000,f=t=>{z.left=Math.max(0,1-(t-t0)/T);const b=$('.timer');if(b)b.style.transform=`scaleX(${z.left})`;if(z.left<=0)result(false);else raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f);stopLoop=()=>cancelAnimationFrame(raf)}
 }
-const guide=()=>`<div class="tones">${[['M','Suara biasa, tak naik tak turun'],['L','Suara direndahkan'],['F','Mula tinggi, terus jatuh. Macam jawab "Hah!"'],['H','Suara tinggi dan ditahan di atas'],['R','Turun sikit kemudian naik. Macam tanya "Ya?"']].map(([n,t])=>`<div>${garis(n)}<p><strong>${NADA[n][0][0].toUpperCase()+NADA[n][0].slice(1)}</strong>${t}</p></div>`).join('')}</div><dl class="read"><dt>g, j</dt><dd>Macam "k" dan "c" Melayu: <b>gin</b> = kin, <b>jaak</b> = caak</dd><dt>kh, th, ph</dt><dd>k, t, p yang ditiup angin. ph bukan f</dd><dt>ee, oo, aa</dt><dd>"i", "u" dan "a" yang panjang</dd><dt>eu, eur</dt><dd>Sebut "u" tapi bibir senyum</dd><dt>ae</dt><dd>Macam "a" dalam "cat" (Inggeris)</dd><dt>er, or</dt><dd>"e" dalam "emak" dan "o" yang panjang. Huruf r tak disebut</dd><dt lang="th" class="th">ๆ</dt><dd>Ulang perkataan sebelumnya</dd></dl><p class="note">Tak perlu hafal tulisan Thai lagi. Tengok selalu, lama-lama kamu akan cam. Untuk nada, dengar cikgu kamu juga.</p>`;
+const guide=()=>`<div class="tones">${[['M','Suara biasa, tak naik tak turun'],['L','Suara direndahkan'],['F','Mula tinggi, terus jatuh. Macam jawab "Hah!"'],['H','Suara tinggi dan ditahan di atas'],['R','Turun sikit kemudian naik. Macam tanya "Ya?"']].map(([n,t])=>`<div>${garis(n)}<p><strong>${NADA[n][0][0].toUpperCase()+NADA[n][0].slice(1)}</strong>${t}</p></div>`).join('')}</div><dl class="read"><dt>kh, th, ph</dt><dd>k, t, p yang ditiup angin. ph bukan f</dd><dt>ii, uu, aa</dt><dd>"i", "u" dan "a" yang panjang</dd><dt>eu</dt><dd>Sebut "u" tapi bibir senyum</dd><dt>é</dt><dd>Macam "a" dalam "cat" (Inggeris)</dd><dt>e</dt><dd>Macam "e" dalam "emak"</dd><dt lang="th" class="th">ๆ</dt><dd>Ulang perkataan sebelumnya</dd></dl><p class="note">Tak perlu hafal tulisan Thai lagi. Tengok selalu, lama-lama kamu akan cam. Untuk nada, dengar cikgu kamu juga.</p>`;
 function tiles(){const s=Z.q[Z.i];$('#ln').innerHTML=s.pick.map((b,i)=>`<button class="tile" data-a="un" data-v="${i}">${esc(s.bank[b])}</button>`).join('');
   $('#bk').innerHTML=s.bank.map((w,i)=>`<button class="tile" data-a="tl" data-v="${i}" ${s.pick.includes(i)?'disabled':''}>${esc(w)}</button>`).join('');const c=$('[data-a=check]');if(c)c.disabled=!s.pick.length}
 function result(ok){
