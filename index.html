@@ -622,6 +622,7 @@ textarea{width:100%;border:3px solid var(--cobalt);border-radius:12px;background
 .pk{border-color:var(--ink);color:var(--ink);padding-left:38px!important}
 .pk1{background:#FFD23F}.pk2{background:#FF9CC4}.pk3{background:#86DDB0}.pk4{background:#86C5FF}.pk5{background:#CDB2F7}
 .pn{position:absolute;left:8px;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;font-size:15px;font-weight:800;display:grid;place-items:center;line-height:1}
+.cast{margin-top:8px}.cast button:active{background:var(--yellow)}.cast button{line-height:1.2;padding-bottom:8px}
 </style>
 </head>
 <body>
@@ -710,14 +711,14 @@ function person(o={},g=''){
 const personSvg=(o,c='')=>`<svg class="${c}" viewBox="0 0 100 172" aria-hidden="true">${person(o)}</svg>`;
 
 const CAST={
- ploy:{name:'Ploy',o:{hair:'long',shirt:'#FFC91F',pants:'#F0408C'},v:'f'},
- ton:{name:'Ton',o:{shirt:'#0E9A62',pants:'#3A3F5C'},v:'m'},
- paa:{name:'Paa Noi',o:{hair:'bun',shirt:'#8FD0FF',apron:'#F0408C',pants:'#5B3A8C',skin:'#CE9160'},v:'f'},
- lung:{name:'Lung Chai',o:{hair:'grey',hc:'#B9BECF',shirt:'#5AA9E6',pants:'#3A3F5C',skin:'#C98A5A'},v:'m'},
- jeh:{name:'Jeh Dao',o:{hair:'bun',hc:'#5A2A1A',shirt:'#F0408C',laai:1,glasses:2,pants:'#14235A'},v:'f'},
- nok:{name:'Pejalan kaki',o:{shirt:'#E8E3D8',hat:'muak',pants:'#4A6A4A'},v:'m'},
- wit:{name:'Khun Wit',o:{coat:1,shirt:'#8FD0FF',glasses:2,pants:'#3A3F5C'},v:'m'},
- ten:{name:'Ten',o:{shirt:'#0E9A62',laai:1,pants:'#E8BE62',skin:'#D69A6A'},v:'m'}
+ ploy:{name:'Ploy',o:{hair:'long',shirt:'#FFC91F',pants:'#F0408C'},v:'f',p:1.25,s:.88,hi:'สวัสดีค่ะ ฉันชื่อพลอย'},
+ ton:{name:'Ton',o:{shirt:'#0E9A62',pants:'#3A3F5C'},v:'m',p:.88,s:.9,hi:'สวัสดีครับ ผมชื่อต้น'},
+ paa:{name:'Paa Noi',o:{hair:'bun',shirt:'#8FD0FF',apron:'#F0408C',pants:'#5B3A8C',skin:'#CE9160'},v:'f',p:.95,s:.76,hi:'สวัสดีจ้ะ ป้าชื่อน้อย'},
+ lung:{name:'Lung Chai',o:{hair:'grey',hc:'#B9BECF',shirt:'#5AA9E6',pants:'#3A3F5C',skin:'#C98A5A'},v:'m',p:.55,s:.74,hi:'สวัสดีครับ ลุงชื่อชัย'},
+ jeh:{name:'Jeh Dao',o:{hair:'bun',hc:'#5A2A1A',shirt:'#F0408C',laai:1,glasses:2,pants:'#14235A'},v:'f',p:1.5,s:.95,hi:'สวัสดีค่ะ เจ๊ชื่อดาว'},
+ nok:{name:'Pejalan kaki',o:{shirt:'#E8E3D8',hat:'muak',pants:'#4A6A4A'},v:'m',p:.78,s:.98,hi:'สวัสดีครับ'},
+ wit:{name:'Khun Wit',o:{coat:1,shirt:'#8FD0FF',glasses:2,pants:'#3A3F5C'},v:'m',p:.68,s:.82,hi:'สวัสดีครับ ผมชื่อวิทย์'},
+ ten:{name:'Ten',o:{shirt:'#0E9A62',laai:1,pants:'#E8BE62',skin:'#D69A6A'},v:'m',p:1,s:.95,hi:'สวัสดีครับ ผมชื่อเต็น'}
 };
 
 /* ---- bangunan. Setiap satu dilukis dalam ruang 420 x 490, tanah di y=490 ---- */
@@ -834,7 +835,7 @@ const $=(q,e=document)=>e.querySelector(q), $$=(q,e=document)=>[...e.querySelect
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const app=$('#app'), calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const KEY='painai-v1';
-const fresh=()=>({name:'',g:'',hair:'short',baht:0,own:['white','jean'],wear:{shirt:'white',pants:'jean'},w:{},done:{},star:{},pos:0,best:0,day:'',streak:0,all:false,sfx:true,guide:false,lb:null});
+const fresh=()=>({name:'',g:'',hair:'short',baht:0,own:['white','jean'],wear:{shirt:'white',pants:'jean'},w:{},done:{},star:{},pos:0,best:0,day:'',streak:0,all:false,sfx:true,guide:false,lb:null,cv:true});
 let S=fresh();
 try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -877,14 +878,19 @@ const findVoice=()=>{try{const l=speechSynthesis.getVoices();voice=l.find(v=>/^t
   /* sesetengah telefon Android tak senaraikan suara langsung, tapi masih boleh cakap Thai */
   if(!voice&&!l.length&&/Android/i.test(navigator.userAgent))voice={lang:'th-TH',auto:true}}catch(e){}};
 if('speechSynthesis' in window){findVoice();speechSynthesis.onvoiceschanged=findVoice}
-function tts(t,f){if(!voice||!t)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);if(!voice.auto)u.voice=voice;u.lang=voice.lang;u.rate=.82;if(f==='m')u.pitch=.75;speechSynthesis.speak(u)}catch(e){}}
+/* c = watak dari CAST. Setiap watak ada nada (p) dan kelajuan (s) sendiri; kalau peranti ada
+   suara Thai lelaki dan perempuan, kita pilih yang sesuai */
+const LELAKI=/niwat|pattara|\bmale|chai|(^|[^e])man\b/i;
+function tts(t,c){if(!voice||!t)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);let v=voice,p=1,r=.82;
+  if(c){p=c.p;r=c.s;const l=speechSynthesis.getVoices().filter(x=>/^th([-_]|$)/i.test(x.lang)),m=l.filter(x=>LELAKI.test(x.name)),f=l.filter(x=>!LELAKI.test(x.name)),k=c.v==='m'?m:f;if(k.length)v=k[0];if(c.v==='m'&&m.length)p=Math.min(1.3,p+.25)}
+  if(!v.auto)u.voice=v;u.lang=v.lang;u.rate=r;u.pitch=p;speechSynthesis.speak(u)}catch(e){}}
 /* SUARA: rakaman sendiri dulu, kemudian suara Thai peranti */
 const gen=p=>p.t.some(x=>/^\{[PI]\}$/.test(x.r));
 const cid=(p,g=S.g)=>p.key+(gen(p)?'|'+g:'');
 const nid=s=>'s:'+s.th;
 let CLIP={},MINE={};
 const clip=id=>MINE[id]||CLIP[id];
-const aud=p=>!!(clip(cid(p))||voice), audN=s=>!!(s.th&&(clip(nid(s))||voice));
+const aud=p=>!!(clip(cid(p))||voice), audN=s=>!!(S.cv&&s.th&&(clip(nid(s))||voice));
 const sp=p=>clip(cid(p))?playClip(clip(cid(p))):tts(thai(p.th));
 const spN=(s,v)=>clip(nid(s))?playClip(clip(nid(s))):tts(s.th,v);
 let AC,SRC;const ctx=()=>{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume();return AC};
@@ -911,7 +917,7 @@ const beep=(n)=>{if(!S.sfx)return;try{ctx();
 
 /* ---- ikon ---- */
 const I=(d,x='')=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${x}>${d}</svg>`;
-const IC={cup:I('<path d="M4 21v-7h5v7M9.500 21V8h5v13M15 21v-9h5v9M3 21h18M12 2.500v2"/>'),x:I('<path d="M5 5l14 14M19 5L5 19"/>'),say:I('<path d="M4 9.5v5h3.5L12 18V6L7.500 9.500zM15.500 9q2 3 0 6M18.500 6.500q4 5.500 0 11"/>'),drop:I('<path d="M12 3q7 8 7 12a7 7 0 0 1-14 0q0-4 7-12z"/>'),vs:I('<path d="M4 4l12 12M20 4L8 16M13 19l6-6M5 13l6 6M17 17l3 3M7 17l-3 3"/>'),book:I('<path d="M4 5q4-2 8 0v15q-4-2-8 0zM20 5q-4-2-8 0v15q4-2 8 0z"/>'),me:I('<circle cx="12" cy="8" r="4.500"/><path d="M4 21q0-7 8-7t8 7"/>'),heart:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21Q1 13 3 7.500Q6 1.500 12 7Q18 1.500 21 7.500Q23 13 12 21z"/></svg>',l:I('<path d="M15 4l-8 8 8 8"/>'),r:I('<path d="M9 4l8 8-8 8"/>')};
+const IC={mute:I('<path d="M4 9.500v5h3.500L12 18V6L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5"/>'),cup:I('<path d="M4 21v-7h5v7M9.500 21V8h5v13M15 21v-9h5v9M3 21h18M12 2.500v2"/>'),x:I('<path d="M5 5l14 14M19 5L5 19"/>'),say:I('<path d="M4 9.5v5h3.5L12 18V6L7.500 9.500zM15.500 9q2 3 0 6M18.500 6.500q4 5.500 0 11"/>'),drop:I('<path d="M12 3q7 8 7 12a7 7 0 0 1-14 0q0-4 7-12z"/>'),vs:I('<path d="M4 4l12 12M20 4L8 16M13 19l6-6M5 13l6 6M17 17l3 3M7 17l-3 3"/>'),book:I('<path d="M4 5q4-2 8 0v15q-4-2-8 0zM20 5q-4-2-8 0v15q4-2 8 0z"/>'),me:I('<circle cx="12" cy="8" r="4.500"/><path d="M4 21q0-7 8-7t8 7"/>'),heart:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21Q1 13 3 7.500Q6 1.500 12 7Q18 1.500 21 7.500Q23 13 12 21z"/></svg>',l:I('<path d="M15 4l-8 8 8 8"/>'),r:I('<path d="M9 4l8 8-8 8"/>')};
 const sayBtn=(k)=>aud(get(k))?`<button class="say" data-a="say" data-v="${esc(k)}" aria-label="Dengar sebutan">${IC.say}</button>`:'';
 const look=()=>{const o={hair:S.hair,skin:'#D99E6E',hc:S.hair==='tudung'?'#F2718F':'#1D1A2B'};Object.values(S.wear).forEach(id=>{const i=SHOP.find(x=>x.id===id);if(i)Object.assign(o,i.o)});return o};
 const toast=t=>{$('.toast')?.remove();const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2600)};
@@ -1118,7 +1124,7 @@ function adv(){const y=Y;y.n++;y.bad=null;y.rev=false;
   while(y.s[y.n]?.k==='w'){y.npc=CAST[y.s[y.n].who];y.line=y.nar=y.mine=null;y.n++}
   const s=y.s[y.n];if(!s)return endStory();
   if(s.k==='n'){y.nar=s.t;y.mine=null}
-  if(s.k==='l'){y.line=s;y.nar=null;y.mine=null;y.rev=false;spN(s,y.npc.v)}
+  if(s.k==='l'){y.line=s;y.nar=null;y.mine=null;y.rev=false;if(S.cv)spN(s,y.npc)}
   y.cho=null;let c=s;
   if((s.k==='n'||s.k==='l')&&/[cq]/.test(y.s[y.n+1]?.k||'')){y.n++;c=y.s[y.n]}
   if(c.k==='c'){if(c===s)y.mine=null;y.cho={c,o:shuf([{ok:1,p:get(c.ok)},...c.bad.map(([k,t])=>({p:get(k),t}))])}}
@@ -1127,7 +1133,7 @@ function adv(){const y=Y;y.n++;y.bad=null;y.rev=false;
 }
 function drawStory(){const y=Y,s=y.line,hide=y.cho?.c.k==='q';
   const mood=y.bad?'shock':(s?.mood||'happy'),night=y.i>=7;
-  $('#st').innerHTML=`<div class="bar"><button class="ico" data-a="home" aria-label="Keluar">${IC.x}</button><div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="${y.s.length}" aria-valuenow="${y.n}" aria-label="Kemajuan"><div style="width:${100*y.n/y.s.length}%"></div></div></div>
+  $('#st').innerHTML=`<div class="bar"><button class="ico" data-a="home" aria-label="Keluar">${IC.x}</button><div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="${y.s.length}" aria-valuenow="${y.n}" aria-label="Kemajuan"><div style="width:${100*y.n/y.s.length}%"></div></div>${voice?`<button class="ico" data-a="cvt" aria-pressed="${S.cv}" aria-label="Suara watak">${S.cv?IC.say:IC.mute}</button>`:''}</div>
   <div class="scene" style="background:${y.st.sky}"><svg class="back" viewBox="0 100 420 390" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${BUILD[y.st.id]()}</svg><div class="bubbles" aria-live="polite">
    ${s?`<div class="bub npc"><div class="t"><div><div class="who">${y.npc.name}</div>${y.rev?gloss(s.tk):`${s.th?`<div class="thl" lang="th">${esc(s.th)}</div>`:''}<div class="rm">${esc(s.tk.map(x=>x.r+x.p).join(' '))}</div>`}</div>${audN(s)?`<button class="say" data-a="sayn" aria-label="Dengar ${y.npc.name}">${IC.say}</button>`:''}</div>${y.rev?`<div class="ms">${esc(s.m)}</div>`:hide||s.r==='...=...'?'':`<button class="link" data-a="rev">Tunjuk maksud</button>`}</div>`:''}
    ${y.nar?`<div class="nar">${y.nar}</div>`:''}
@@ -1224,6 +1230,8 @@ function saya(keep){const y=keep?$('.page')?.scrollTop:0;
   <label id="s1">Rupa</label><div class="seg" role="group" aria-labelledby="s1">${HAIR.map(([k,n])=>`<button data-a="hair" data-v="${k}" aria-pressed="${S.hair===k}">${n}</button>`).join('')}</div>
   <label id="s2" style="margin-top:16px">Hujung ayat</label><div class="seg" role="group" aria-labelledby="s2"><button data-a="sg" data-v="m" aria-pressed="${S.g==='m'}">khrap</button><button data-a="sg" data-v="f" aria-pressed="${S.g==='f'}">kha</button></div>
   <label id="s3" style="margin-top:16px">Bunyi permainan</label><div class="seg" role="group" aria-labelledby="s3"><button data-a="sfx" data-v="1" aria-pressed="${S.sfx}">Buka</button><button data-a="sfx" data-v="" aria-pressed="${!S.sfx}">Tutup</button></div>
+  <label id="s5" style="margin-top:16px">Suara watak dalam cerita</label><div class="seg" role="group" aria-labelledby="s5"><button data-a="cv" data-v="1" aria-pressed="${S.cv}">Buka</button><button data-a="cv" data-v="" aria-pressed="${!S.cv}">Tutup</button></div>
+  ${voice&&S.cv?`<p style="margin-top:10px">Tekan watak untuk dengar suara dia.</p><div class="pick cast">${Object.entries(CAST).map(([k,c])=>`<button data-a="hai" data-v="${k}" aria-label="Dengar suara ${c.name}">${personSvg(c.o).replace('0 0 100 172','8 0 84 76')}${c.name}</button>`).join('')}</div>`:''}
   <label id="s4" style="margin-top:16px">Semua tempat</label><div class="seg" role="group" aria-labelledby="s4"><button data-a="all" data-v="" aria-pressed="${!S.all}">Ikut turutan</button><button data-a="all" data-v="1" aria-pressed="${S.all}">Buka semua</button></div>
   <p class="note" style="margin-top:18px">${voice?'Sebutan guna suara Thai yang ada pada peranti kamu. Tekan ikon pembesar suara untuk dengar.':'Peranti atau pelayar ni tak ada suara Thai, jadi butang dengar tak keluar. Cuba buka game di telefon, atau guna Microsoft Edge di laptop.'}</p>
   <div class="btns"><button class="btn alt" data-a="reset">Mula dari kosong</button></div></div>`);if(keep)$('.page').scrollTop=y}
@@ -1297,7 +1305,7 @@ function balas(){
 /* ================= KAWALAN ================= */
 let sure=0;
 const ACT={
- home,say:v=>sp(get(v)),sayn:()=>spN(Y.line,Y.npc.v),shut:()=>$('dialog')?.close(),
+ home,say:v=>sp(get(v)),sayn:()=>spN(Y.line,Y.npc),cv:v=>{S.cv=!!v;save();if(!S.cv)hush();saya(true)},cvt:()=>{S.cv=!S.cv;save();if(S.cv){if(Y.line)spN(Y.line,Y.npc)}else hush();drawStory();toast(S.cv?'Suara watak dibuka.':'Suara watak ditutup.')},hai:k=>tts(CAST[k].hi,CAST[k]),shut:()=>$('dialog')?.close(),
  dg:v=>{draft.g=v;press('dg',v)},dh:v=>{draft.hair=v;press('dh',v)},
  stop:v=>walk(+v,()=>sheet(+v)),step:v=>step(+v),goto:v=>{home();requestAnimationFrame(()=>walk(+v,()=>sheet(+v)))},
  carta,lbt:v=>{LB.by=v;press('lbt',v);lbDraw()},lbjoin,lbout:(v,b)=>{if(b.dataset.s){lbLeave();toast('Nama kamu dah dibuang dari carta.');carta()}else{b.dataset.s=1;b.textContent='Buang nama saya? Tekan sekali lagi'}},
